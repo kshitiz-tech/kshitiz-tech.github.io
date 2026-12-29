@@ -22,19 +22,6 @@ async function checkPage(page, id) {
 }
 
 async function screenshot(page, name) {
-  const device = test.info().project.name;
-  const chosen = {desktop:['top','work'],mobile:['top','project-wmsv'],tablet:['about']};
-  if (chosen[device].includes(name)) {
-    const original = page.viewportSize();
-    if (device === 'mobile') await page.setViewportSize({width:390,height:844});
-    const cutoff = name === 'top' ? 2050 : 1300;
-    const {width, height} = await page.evaluate(() => ({width: innerWidth, height: document.documentElement.scrollHeight}));
-    const thumb = await page.screenshot({type:'jpeg', quality:name === 'top' ? 90 : 70, clip:{x:0, y:0, width, height:Math.min(height,cutoff)},fullPage:true});
-    const bytes = thumb.toString('base64');
-    for (let i=0;i<bytes.length;i+=7200) console.log('PagePreview|' + device + '-' + name + '|' + i + '|' + bytes.slice(i, i + 7200));
-    if (device === 'mobile') await page.setViewportSize(original);
-  }
-
   const file = test.info().project.name + '-' + name + '.png';
   await page.screenshot({path: 'test-results/screenshots/' + file, fullPage: true, animations: 'disabled'});
 }
@@ -228,4 +215,37 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('table')).toHaveCount(4);
     await expect(page.locator('.scope-controls')).toBeHidden();
   });
+});
+
+
+test('published site serves this build at the custom domain', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'One live smoke test covers all routes.');
+  test.setTimeout(120000);
+  const base = 'https://kshitiz-tech.com/';
+  const origin = new URL(base).origin;
+  const version = readFileSync('dist/index.html', 'utf8').match(/styles\.css\?v=[a-f0-9]+/)[0];
+  const paths = Object.values(routes).map(path => path.slice(1));
+  const pdfs = [...resumes.map(r=>r.file), 'assets/Kshitiz_Neupane_Measurement_Error.pdf'];
+  for (const path of [...paths, ...pdfs, 'styles.css', 'assets/behavior.js','sitemap.xml']) {
+    const url = new URL(path, base);
+    url.searchParams.set('review', '2619483');
+    const response = await page.request.get(url.toString(), {timeout:12000, headers: {'Cache-Control':'no-cache'}});
+    console.log('[site-check]',path || 'home',response.status(),new URL(response.url()).origin);
+    expect(response.status(), path).toBe(200);
+    expect(new URL(response.url()).origin).toBe(origin);
+    if (paths.includes(path)) {
+      const html = await response.text();
+      expect(html.includes(version), 'deployed CSS revision on '+path).toBeTruthy();
+      expect(html.includes('href="' + base + path + '"'), 'canonical address '+path).toBeTruthy();
+      expect(html.includes('data-page='), 'rendered page '+path).toBeTruthy();
+    } else {
+      expect((await response.body()).equals(readFileSync('dist/' + path)), 'deployed copy of '+path).toBeTruthy();
+    }
+  }
+  await page.goto(base, {waitUntil:'domcontentloaded',timeout:15000});
+  await expect(page.locator('.selection')).toHaveCount(4);
+  await page.getByRole('link',{name:'ShiftGuard',exact:true}).click();
+  await page.getByRole('button',{name:'Spambase',exact:true}).click();
+  await expect(page.locator('.score-group:not([hidden]) tbody .metric').first()).toHaveText('0.882');
+  console.log('[site-check] Live navigation and dataset comparison passed.');
 });
