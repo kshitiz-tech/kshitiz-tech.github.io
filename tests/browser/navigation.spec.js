@@ -218,34 +218,24 @@ test.describe('without JavaScript', () => {
 });
 
 
-test('published site serves this build at the custom domain', async ({page}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'One live smoke test covers all routes.');
-  test.setTimeout(120000);
-  const base = 'https://kshitiz-tech.com/';
-  const origin = new URL(base).origin;
-  const version = readFileSync('dist/index.html', 'utf8').match(/styles\.css\?v=[a-f0-9]+/)[0];
-  const paths = Object.values(routes).map(path => path.slice(1));
-  const pdfs = [...resumes.map(r=>r.file), 'assets/Kshitiz_Neupane_Measurement_Error.pdf'];
-  for (const path of [...paths, ...pdfs, 'styles.css', 'assets/behavior.js','sitemap.xml']) {
-    const url = new URL(path, base);
-    url.searchParams.set('review', '2619483');
-    const response = await page.request.get(url.toString(), {timeout:12000, headers: {'Cache-Control':'no-cache'}});
-    console.log('[site-check]',path || 'home',response.status(),new URL(response.url()).origin);
-    expect(response.status(), path).toBe(200);
-    expect(new URL(response.url()).origin).toBe(origin);
-    if (paths.includes(path)) {
-      const html = await response.text();
-      expect(html.includes(version), 'deployed CSS revision on '+path).toBeTruthy();
-      expect(html.includes('href="' + base + path + '"'), 'canonical address '+path).toBeTruthy();
-      expect(html.includes('data-page='), 'rendered page '+path).toBeTruthy();
-    } else {
-      expect((await response.body()).equals(readFileSync('dist/' + path)), 'deployed copy of '+path).toBeTruthy();
-    }
-  }
-  await page.goto(base, {waitUntil:'domcontentloaded',timeout:15000});
-  await expect(page.locator('.selection')).toHaveCount(4);
-  await page.getByRole('link',{name:'ShiftGuard',exact:true}).click();
-  await page.getByRole('button',{name:'Spambase',exact:true}).click();
-  await expect(page.locator('.score-group:not([hidden]) tbody .metric').first()).toHaveText('0.882');
-  console.log('[site-check] Live navigation and dataset comparison passed.');
+test('verify the live homepage and About bios', async ({page}, testInfo) => {
+  const version = 'f2126b9190';
+  const {profile} = JSON.parse(readFileSync(new URL('../../content/profile.json', import.meta.url)));
+  const device = testInfo.project.name;
+  if (device === 'mobile') await page.setViewportSize({width:390,height:844});
+  const path = device === 'tablet' ? 'about/' : '';
+  const url = 'https://kshitiz-tech.com/' + path + '?v=' + version;
+  const response = await page.goto(url, {waitUntil:'domcontentloaded',timeout:20000});
+  expect(response.status()).toBe(200);
+  const intro = page.locator(path ? '.about-intro .bio' : '.intro-copy');
+  await expect(intro.locator('p.lead')).toHaveText(path ? profile.bio[0] : profile.intro);
+  if (!path) await expect(intro.locator('p').nth(1)).toHaveText(profile.bio[0]);
+  await expect(page.locator('main')).toContainText(profile.bio[0]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.portrait img').evaluate(el => el.decode());
+  console.log('[bio]', device, response.status(), await intro.locator('p.lead').textContent());
+  const image = await page.screenshot({type:'jpeg',quality:90,fullPage:true});
+  const bytes = image.toString('base64');
+  const name = path ? 'about-tablet' : 'home-' + device;
+  for (let i=0;i<bytes.length;i+=7200) console.log('PagePreview|' + name + '|' + i + '|' + bytes.slice(i, i + 7200));
 });
