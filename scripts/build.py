@@ -35,6 +35,9 @@ def validate_content(data):
     resumes = data["resumes"]
     if len(resumes) != 5 or len({resume["file"] for resume in resumes}) != 5:
         raise ValueError("Provide five distinct résumé PDFs")
+    versions = json.loads((ROOT / "content/resumes.json").read_text())["versions"]
+    if {r.get("variant") for r in resumes} != set(versions):
+        raise ValueError("The resume menu must reference each configured version once")
     for resume in resumes:
         path = Path(resume["file"])
         if not resume["label"] or not resume["description"] or path.parent != Path("assets") or path.suffix.lower() != ".pdf" or not (ROOT / path).is_file():
@@ -130,7 +133,7 @@ def metadata(data, key, path):
     }
     descriptions = {
         "top": f"{name} studies model reliability, interpretability and measurement error at the University of Southern Mississippi. Explore the research, data and code.",
-        "work": "Eight projects in machine learning, statistics, data science and software engineering, including ShiftGuard and Formula 1 race prediction.",
+        "work": "Machine learning, statistics, data science and software projects, including ShiftGuard and Formula 1 race prediction.",
         "research": f"Research by {name} on distribution shift, logistic regression sensitivity, token attribution and email networks.",
         "now": "Current research on feedback in math reasoning, measurement error and crop monitoring from drone imagery.",
         "about": profile["bio"][0] + " Research experience, education and technical skills.",
@@ -201,31 +204,52 @@ def tex_bullets(items):
     return "\\begin{bullets}\n" + "\n".join("\\item " + tex(item) for item in items) + "\n\\end{bullets}\n"
 
 
-def render_resume(data):
-    values = {k: tex(v) for k, v in data["profile"].items() if isinstance(v, str)}
-    values.update({k: tex(v) for k, v in data["education"].items()})
-    values["education_location"] = tex(data["education"]["location"])
-    values["research_title"] = tex(data["research"]["title"])
-    experience = []
-    for p in data["experience"]:
-        experience.append(
-            f'\\textbf{{{tex(p["role"])}}}\\hfill {tex(p["dates"])}\\\\\n'
-            f'\\textit{{{tex(p["organization"])}}}\\hfill\\textit{{{tex(p["location"])}}}\n'
-            + tex_bullets(p["bullets"])
-        )
-    projects = []
-    for p in data["projects"]:
-        if not p["resume"]:
-            continue
-        link = f'\\hfill\\href{{{tex(p["url"])}}}{{GitHub}}' if p.get("url") else ""
-        projects.append(
-            f'\\textbf{{{tex(p["resume_title"])}}}{link}\\\\\n'
-            f'{{\\small\\textit{{{tex(p["resume_stack"])}}}}}\n' + tex_bullets(p["bullets"])
-        )
-    values["experience"] = "\n\\vspace{3pt}\n".join(experience)
-    values["projects"] = "\n\\vspace{3pt}\n".join(projects)
-    values["skills"] = "\\\\[2pt]\n".join(f'{{\\small\\textbf{{{tex(s["label"])}:}} {tex(s["items"])}}}' for s in data["skills"])
-    return Template((ROOT / "templates/resume.tex").read_text()).substitute(values)
+def render_resume(data, variant="general"):
+    content = json.loads((ROOT / "content/resumes.json").read_text())
+    spec = content["versions"][variant]
+    fields = {k: tex(v) for k, v in data["profile"].items() if isinstance(v, str)}
+    fields.update({k: tex(v) for k, v in data["education"].items()})
+    fields.update(size=spec["size"], leading=spec["leading"])
+    fields["variant"] = tex(next(item["label"] for item in data["resumes"] if item["variant"] == variant))
+    projects = {item["id"]: item for item in data["projects"]}
+    sections = []
+    for heading, keys in spec["sections"].items():
+        entries = []
+        for selector in keys:
+            key, _, limit = selector.partition(":")
+            item = content["items"][key]
+            info = item.copy()
+            if "experience" in item:
+                entry = data["experience"][item["experience"]]
+                info.update(title=entry["role"], date=entry["dates"], bullets=entry["bullets"])
+                if len(entry["organization"]) < 40:
+                    info["detail"] = entry["organization"]
+                else:
+                    info.update(detail="", organization=entry["organization"])
+            if "project" in item:
+                project = projects[item["project"]]
+                if variant == "general" and key in {"shiftguard", "wmsv", "f1"} and not project["resume"]:
+                    continue
+                info.setdefault("link", project.get("url"))
+            bullets = [*info["bullets"], *item.get("extra", [])]
+            if limit:
+                bullets = bullets[:int(limit)]
+            right = tex(info.get("date", ""))
+            if info.get("link"):
+                if not re.fullmatch(r"https://[A-Za-z0-9./_#-]+", info["link"]):
+                    raise ValueError("Invalid link in a public resume")
+                label = tex(info.get("label", "GitHub"))
+                link = r"\href{" + tex(info["link"]) + "}{" + label + "}"
+                right = link + (r"\enspace " if right else "") + right
+            entry = r"\entry{" + tex(info["title"]) + "}{" + tex(info["detail"]) + "}{" + right + "}\n"
+            if "organization" in info:
+                entry += r"\textit{" + tex(info["organization"]) + r"}\par" + "\n"
+            entries.append(entry + tex_bullets(bullets))
+        if entries:
+            sections.append(r"\heading{" + tex(heading) + "}\n" + "\\vspace{5pt}\n".join(entries))
+    fields["sections"] = "".join(sections)
+    fields["skills"] = "\n".join(r"\skill{" + tex(s["label"]) + "}{" + tex(s["items"]) + "}" for s in data["skills"])
+    return Template((ROOT / "templates/resume.tex").read_text()).substitute(fields)
 
 
 class PageLinks(HTMLParser):
@@ -303,10 +327,18 @@ def public_paths(data):
 
 
 def build(output, include_resume=False):
+    if output.resolve() == ROOT:
+        raise ValueError("Use a separate build directory, such as dist")
     data = json.loads((ROOT / "content/profile.json").read_text())
     validate_content(data)
-    source = render_resume(data)
-    pdf = compile_resume(source) if include_resume else None
+    sources = {r["variant"]: render_resume(data, r["variant"]) for r in data["resumes"]}
+    source = sources["general"]
+    pdfs = {}
+    if include_resume:
+        for resume in data["resumes"]:
+            pdfs[resume["file"]] = compile_resume(sources[resume["variant"]])
+        general = next(r["file"] for r in data["resumes"] if r["variant"] == "general")
+        pdfs[PUBLIC_ASSETS[0]] = pdfs[general]
     views = render_views(data)
     paths = page_paths(data)
     if views.keys() != paths.keys():
@@ -316,8 +348,8 @@ def build(output, include_resume=False):
         target = output / asset
         origin = ROOT / ("src/behavior.js" if asset == "assets/behavior.js" else asset)
         target.parent.mkdir(parents=True, exist_ok=True)
-        if asset == PUBLIC_ASSETS[0] and pdf is not None:
-            target.write_bytes(pdf)
+        if asset in pdfs:
+            target.write_bytes(pdfs[asset])
         elif origin.resolve() != target.resolve():
             shutil.copy2(origin, target)
     for key, path in paths.items():
@@ -337,13 +369,15 @@ def build(output, include_resume=False):
     (ROOT / f"resume/{RESUME_NAME}.tex").write_text(source)
     print(f"Built {len(paths)} pages at {output}/index.html and checked all local links.")
     if include_resume:
-        print("Compiled the single-page resume and checked text overflow.")
+        for file, payload in pdfs.items():
+            (ROOT / file).write_bytes(payload)
+        print("Compiled all five single-page resumes and checked for text overflow.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT, help="Output directory; use dist for publishing")
-    parser.add_argument("--resume", action="store_true", help="Recompile the PDF with pdflatex")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist", help="Directory for the public HTML and assets")
+    parser.add_argument("--resume", action="store_true", help="Compile all public resume PDFs with pdflatex")
     args = parser.parse_args()
     try:
         build(args.output.resolve(), args.resume)

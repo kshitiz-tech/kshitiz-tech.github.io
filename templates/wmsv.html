@@ -31,6 +31,7 @@
       <p>We found that a gap of about <strong>7.7 hours per week</strong> would erase the association. That gives us a concrete question to check against time diaries.</p>
     </div>
     <div class="wm-demo">
+      <div id="gap-controls" hidden>
       <label for="gap">Extra hours reported by the higher income group</label>
       <div class="wm-reading"><output id="gap-value" for="gap">4.0</output> hours / week</div>
       <div class="wm-control">
@@ -44,6 +45,7 @@
       </div>
       <p class="wm-state" role="status" id="sign">Positive association</p>
       <p id="gap-note">This illustration uses the rounded threshold. The slider changes a hypothetical reporting gap and shows the sign after correction. It does not estimate actual reporting errors.</p>
+      </div>
       <noscript><p>Below 7.7 hours the sign stays positive. Beyond that threshold it turns negative. Enable JavaScript to move the slider.</p></noscript>
     </div>
   </section>
@@ -108,5 +110,6 @@
   }));
   gap.addEventListener('input', showGap);
   showGap();
+  document.getElementById('gap-controls').hidden = false;
 })();
 </script>

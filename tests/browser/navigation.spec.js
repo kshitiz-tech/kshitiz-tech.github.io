@@ -23,13 +23,16 @@ async function checkPage(page, id) {
 
 async function screenshot(page, name) {
   const device = test.info().project.name;
-  // Render compact inline review images of selected public pages for the preview build.
-  if (device !== 'tablet' && ['top','project-shiftguard','research'].includes(name)) {
-    const cutoff = name === 'top' ? 2050 : 1500;
+  const chosen = {desktop:['top','work'],mobile:['top','project-wmsv'],tablet:['about']};
+  if (chosen[device].includes(name)) {
+    const original = page.viewportSize();
+    if (device === 'mobile') await page.setViewportSize({width:390,height:844});
+    const cutoff = name === 'top' ? 2050 : 1300;
     const {width, height} = await page.evaluate(() => ({width: innerWidth, height: document.documentElement.scrollHeight}));
-    const thumb = await page.screenshot({type:'jpeg', quality:70, clip:{x:0, y:0, width, height:Math.min(height,cutoff)},fullPage:true});
+    const thumb = await page.screenshot({type:'jpeg', quality:name === 'top' ? 90 : 70, clip:{x:0, y:0, width, height:Math.min(height,cutoff)},fullPage:true});
     const bytes = thumb.toString('base64');
     for (let i=0;i<bytes.length;i+=7200) console.log('PagePreview|' + device + '-' + name + '|' + i + '|' + bytes.slice(i, i + 7200));
+    if (device === 'mobile') await page.setViewportSize(original);
   }
 
   const file = test.info().project.name + '-' + name + '.png';
@@ -127,7 +130,7 @@ test('filters include all eight projects, with separate data science and ML subs
   await page.goto('/work/');
   const expected = {
     All: projects.map(p => p.id), 'Machine learning': ['shiftguard','wmsv','bayesian','pca'],
-    Software: ['workforge','manageyourhome','money-manager'], 'Data science': ['wmsv','f1','bayesian','pca'],
+    Software: ['workforge','manageyourhome','money-manager'], 'Data science': ['shiftguard','wmsv','f1','bayesian','pca'],
   };
   for (const [label, ids] of Object.entries(expected)) {
     await page.getByRole('button', {name:label, exact:true}).click();

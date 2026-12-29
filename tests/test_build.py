@@ -50,6 +50,19 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn("ShiftGuard", builder.render_resume(self.data))
         self.assertTrue(self.data["projects"][0]["featured"])
 
+    def test_distinct_current_resume_versions(self):
+        sources = {item["variant"]: builder.render_resume(self.data, item["variant"]) for item in self.data["resumes"]}
+        self.assertEqual(len(set(sources.values())), 5)
+        for name, source in sources.items():
+            self.assertIn("3.989 / 4.000", source)
+            if "TruStory" in source:
+                self.assertIn("TruStory prototype", source)
+                self.assertIn("Aug. 2026 -- Dec. 2026", source)
+        self.assertIn("TransformerLens/pull/2154", sources["research"])
+        self.assertIn("0.799", sources["data"])
+        self.assertIn("VeritasERP", sources["software"])
+        self.assertIn("Teaching and service", sources["academic"])
+
     def test_all_research_links_must_be_safe(self):
         for group, key in [("publication", "scholar_url"), ("lens", "url"), ("lens", "pr")]:
             row = copy.deepcopy(self.data)

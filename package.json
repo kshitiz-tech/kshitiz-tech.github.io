@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "python3 scripts/build.py --output dist",
-    "build:preview": "python3 scripts/build.py",
-    "dev": "python3 scripts/build.py && python3 -m http.server 4173 --bind 127.0.0.1",
+    "build:preview": "npm run build",
+    "dev": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
     "test": "python3 -m unittest discover -s tests -v",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "package": "npm run build && python3 scripts/package.py"
   },
   "dependencies": {
     "react": "19.3.0",

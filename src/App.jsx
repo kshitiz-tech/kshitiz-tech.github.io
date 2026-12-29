@@ -8,7 +8,7 @@ const navigation = { research: 'Research', work: 'Projects', about: 'About', now
 const filters = {
   All: () => true,
   'Machine learning': p => ['ML reliability', 'Statistical learning'].includes(p.group),
-  'Data science': p => ['Data science', 'Statistical learning'].includes(p.group),
+  'Data science': p => ['Data science', 'Statistical learning', 'ML reliability'].includes(p.group),
   Software: p => p.group === 'Software',
 };
 
@@ -165,7 +165,7 @@ function Home() {
 }
 
 function Research() {
-  const { research, projects, profile } = useContext(Page);
+  const { research, projects } = useContext(Page);
   const paper = research.publication;
   const { lens, drift, current } = research;
   const shift = projects.find(p => p.id === drift.projectId);
@@ -174,10 +174,6 @@ function Research() {
       <p className="eyebrow">Research</p>
       <h1>{research.title}</h1>
       <p className="lead">{research.description}</p>
-      <div className="links">
-        <Link to={paper.url}>arXiv preprint</Link>
-        <Link to={'mailto:' + profile.email}>Get in touch</Link>
-      </div>
     </header>
     <div className="index-list">
       <article className="index-row research-entry" id="filter-then-verify">
@@ -232,7 +228,7 @@ function Work() {
   return <div className="wrap page" data-page="work">
     <header className="page-heading">
       <h1>Projects</h1>
-      <p className="lead">Experiments, notebooks and software, with the question behind each one.</p>
+      <p className="lead">I use these projects to test ideas on real data, from handwritten digits to Formula 1 race results.</p>
     </header>
     <div className="filters" role="group" aria-label="Filter projects" hidden>
       {Object.keys(filters).map(name => <button type="button" key={name} data-filter={name}
@@ -367,7 +363,8 @@ function Comparison({ project }) {
         </tbody>
       </table>
     </div>)}
-    <p className="note">A score of 0.5 means chance ranking. Higher scores separate failing windows from healthy ones more reliably. The intervals come from resampling entire sequences, since consecutive windows share data.</p>
+    <p className="note">Seven measures produced finite scores. Raw KL divergence was infinite in every input window.</p>
+    <p className="note">A score of 0.5 means chance ranking. Higher scores separate failing windows from healthy ones more reliably. I resampled entire sequences to estimate the intervals because observations in a sequence are correlated.</p>
     <div className="links"><Link to={project.url + '/blob/main/results/full/aggregate_summary.csv'}>Source data (CSV)</Link>
       <Link to={project.url}>Reproduce the benchmark</Link></div>
   </section>;

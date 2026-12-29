@@ -1,0 +1,185 @@
+{
+  "items": {
+    "assistant": {
+      "experience": 0,
+      "link": "https://arxiv.org/abs/2605.17201",
+      "label": "Preprint"
+    },
+    "hub": {
+      "experience": 1
+    },
+    "developer": {
+      "experience": 2,
+      "extra": [
+        "Reduced API response times by 15% and documented reproducible integration failures for the development team."
+      ]
+    },
+    "shiftguard": {
+      "project": "shiftguard",
+      "title": "ShiftGuard",
+      "detail": "Python, scikit-learn, SciPy",
+      "bullets": [
+        "Compared eight measures of input drift against drops of at least five percentage points in balanced accuracy. Evaluated five classifier families across three datasets, five random seeds and 12,000 model windows.",
+        "Maximum marginal Wasserstein distance led overall at 0.799 ROC-AUC for detecting failure (95% CI 0.760–0.832). The population stability index ranked first on two individual datasets.",
+        "Traced infinite raw KL divergence in all 2,400 input windows to empty reference bins. Added regression tests for the raw and smoothed scores."
+      ]
+    },
+    "wmsv": {
+      "project": "wmsv",
+      "title": "WMSV",
+      "detail": "Sensitivity analysis, logistic regression",
+      "link": "https://kshitiz-tech.com/projects/wmsv/",
+      "label": "Study",
+      "bullets": [
+        "Audited 99 coefficients across 15 public analyses. Calculated the smallest change to a single input that could reverse the coefficient sign and checked the formula against 352,040 refits with zero sign mismatches.",
+        "With corrections below 0.2 standard deviations, outcome-specific shifts could reverse 32 of 39 selected signs. A shared, order-preserving recalibration could reverse two."
+      ]
+    },
+    "f1": {
+      "project": "f1",
+      "title": "Formula 1 race prediction",
+      "detail": "pandas, scikit-learn, statsmodels",
+      "bullets": [
+        "Built features from qualifying, grid position and recent form. Kept in-race pit stops out of the forecast. On held-out data, podium ROC-AUC was 0.943 and mean absolute finishing-position error was 3.554 places."
+      ]
+    },
+    "lens": {
+      "title": "Jacobian Scopes for TransformerLens",
+      "detail": "PyTorch, Python",
+      "link": "https://github.com/TransformerLensOrg/TransformerLens/pull/2154",
+      "label": "Pull request #2154",
+      "bullets": [
+        "Wrote a PyTorch tutorial tracing next-token predictions back to individual prompt tokens. Vector–Jacobian products matched the full-Jacobian scores for all three attribution methods in 3 backward passes instead of 64 on TinyStories-1M.",
+        "Validated the Fisher matrix against the Hessian of the log partition function. Added automated checks of every token score to the proposed notebook."
+      ]
+    },
+    "bayesian": {
+      "project": "bayesian",
+      "title": "Bayesian linear regression",
+      "detail": "NumPy, statistical modeling",
+      "bullets": [
+        "Derived and implemented a Gaussian posterior for California housing prices. Compared coefficient estimates under different priors and examined prediction intervals alongside residual plots."
+      ]
+    },
+    "home": {
+      "project": "manageyourhome",
+      "title": "ManageYourHome",
+      "detail": "React, TypeScript, Django REST Framework",
+      "bullets": [
+        "Built an authenticated API for shared purchases and allocated tax and cost by line item. Calculated balances on the server and presented itemized totals in a React interface."
+      ]
+    },
+    "erp": {
+      "title": "VeritasERP",
+      "detail": "FastAPI, React, SQL",
+      "link": "https://github.com/kshitiz-tech/VeritasERP",
+      "bullets": [
+        "Built an OData connector to map supplier and purchase order data from SAP S/4HANA sandbox APIs into typed records. Preserved source identifiers and normalized dates.",
+        "Implemented a planning service with OR-Tools and SimPy. Compared six decision policies in 45 simulations and recorded approvals in an audit log."
+      ]
+    },
+    "teaching": {
+      "title": "Computer Science Tutor",
+      "detail": "Vrindavan Academy",
+      "date": "Nov. 2023 – Jan. 2024",
+      "bullets": [
+        "Taught Python, algorithms and mathematical reasoning to high school students. Designed workshops in which students broke problems into steps and implemented their solutions."
+      ]
+    },
+    "service": {
+      "title": "Secretary",
+      "detail": "USM Badminton Club",
+      "date": "Fall 2025 – Present",
+      "bullets": [
+        "Organize tournaments and use Semester Cup survey responses to match players looking for doubles partners."
+      ]
+    }
+  },
+  "versions": {
+    "research": {
+      "leading": "15.4",
+      "size": "11",
+      "sections": {
+        "Research experience": [
+          "assistant"
+        ],
+        "Research and open source": [
+          "lens",
+          "wmsv",
+          "shiftguard:2"
+        ],
+        "Industry experience": [
+          "hub"
+        ]
+      }
+    },
+    "data": {
+      "leading": "15",
+      "size": "10.8",
+      "sections": {
+        "Data science projects": [
+          "shiftguard",
+          "f1",
+          "bayesian",
+          "wmsv"
+        ],
+        "Research and industry experience": [
+          "assistant",
+          "hub"
+        ]
+      }
+    },
+    "general": {
+      "leading": "14.1",
+      "size": "10.8",
+      "sections": {
+        "Experience": [
+          "assistant",
+          "hub",
+          "developer"
+        ],
+        "Selected projects": [
+          "shiftguard:2",
+          "lens:1",
+          "f1",
+          "home"
+        ]
+      }
+    },
+    "software": {
+      "leading": "15.45",
+      "size": "11",
+      "sections": {
+        "Experience": [
+          "hub",
+          "developer",
+          "assistant"
+        ],
+        "Selected engineering projects": [
+          "erp",
+          "home",
+          "lens:1"
+        ]
+      }
+    },
+    "academic": {
+      "leading": "15.2",
+      "size": "11",
+      "sections": {
+        "Research experience": [
+          "assistant"
+        ],
+        "Selected studies": [
+          "wmsv",
+          "lens:1",
+          "shiftguard:2",
+          "bayesian"
+        ],
+        "Teaching and service": [
+          "teaching",
+          "service"
+        ]
+      }
+    }
+  }
+}

@@ -11,38 +11,43 @@
     "linkedin": "https://www.linkedin.com/in/kshitiz-neupane-930571216",
     "discipline": "Machine Learning & Data Science",
     "tagline": "Carpe Diem",
-    "intro": "I study when machine learning models fail, from a shift in the data to a single word in a prompt.",
+    "intro": "I study how a shift in the data or a single word in a prompt can change a model’s prediction.",
     "bio": [
-      "I’m a research assistant at the University of Southern Mississippi, where I study computer science and mathematics."
+      "I’m a research assistant at the University of Southern Mississippi, majoring in computer science and mathematics."
     ],
     "about": "I like to start with a prediction that seems reasonable and ask what would change it. In one project, that meant tracing a language model’s output back to individual tokens. In another, it meant working out how many hours someone would have to misreport to reverse a regression result.",
-    "personal": "Outside research, I play piano and help organize tournaments as secretary of the USM Badminton Club."
+    "personal": "I also play piano and help organize tournaments as secretary of the USM Badminton Club."
   },
   "resumes": [
     {
       "label": "ML Research",
       "description": "Interpretability and model evaluation",
-      "file": "assets/Kshitiz_Neupane_ML_Research.pdf"
+      "file": "assets/Kshitiz_Neupane_ML_Research.pdf",
+      "variant": "research"
     },
     {
       "label": "Data Science & ML",
       "description": "Statistics and predictive modeling",
-      "file": "assets/Kshitiz_Neupane_Data_ML.pdf"
+      "file": "assets/Kshitiz_Neupane_Data_ML.pdf",
+      "variant": "data"
     },
     {
       "label": "General",
       "description": "A broad overview of my work",
-      "file": "assets/Kshitiz_Neupane_General.pdf"
+      "file": "assets/Kshitiz_Neupane_General.pdf",
+      "variant": "general"
     },
     {
       "label": "Software Engineering",
       "description": "Software projects and engineering",
-      "file": "assets/Kshitiz_Neupane_Software_Engineering.pdf"
+      "file": "assets/Kshitiz_Neupane_Software_Engineering.pdf",
+      "variant": "software"
     },
     {
       "label": "Academic",
       "description": "Research, teaching and coursework",
-      "file": "assets/Kshitiz_Neupane_RESUME.pdf"
+      "file": "assets/Kshitiz_Neupane_RESUME.pdf",
+      "variant": "academic"
     }
   ],
   "education": {
@@ -55,13 +60,13 @@
   },
   "research": {
     "title": "Model reliability and interpretability",
-    "description": "Can I tell when a classifier is failing before any labels arrive? How much would a measurement have to change to reverse a finding? I work on ways to answer these questions with experiments other people can check.",
+    "description": "When can we spot a failing model without labels? How much measurement error would it take to reverse a finding?",
     "publication": {
       "title": "Filter-then-Verify",
       "subtitle": "A Multiphase GNN and ModernBERT Framework for Social Engineering Detection in Email Networks",
       "authors": "Barsat Khadka, Prasant Koirala, Kshitiz Neupane, and Nick Rahimi",
       "status": "Preprint · 2026",
-      "description": "We used the pattern of who emailed whom to flag unusual messages, then checked the text with ModernBERT. On Enron email augmented with simulated attacks, the graph filter reached 86% recall. Precision exceeded 92% after verification.",
+      "description": "We used a graph neural network to flag unusual email exchanges, then checked the text with ModernBERT. On Enron email augmented with simulated attacks, the graph filter reached 86% recall. Precision exceeded 92% after verification.",
       "url": "https://arxiv.org/abs/2605.17201",
       "scholar_url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=R7nDGkQAAAAJ&citation_for_view=R7nDGkQAAAAJ:u-x6o8ySG0sC",
       "summary": "On Enron email with simulated attacks, our graph filter reached 86% recall. A second pass with ModernBERT brought precision above 92%.",
@@ -71,8 +76,8 @@
       "title": "WMSV",
       "projectId": "wmsv",
       "status": "Ongoing research",
-      "description": "We audited 99 coefficients across 15 logistic regression analyses. Among 39 selected coefficients, separate shifts by outcome could flip 32 signs. One shared, order-preserving scale could flip just two under the same error limit.",
-      "summary": "How much measurement error can reverse a regression result? I calculated the smallest change and checked it against 352,040 simulation refits.",
+      "description": "We audited 99 coefficients across 15 logistic regression analyses. For the same 39 selected coefficients, measurement corrections below 0.2 standard deviations could flip 32 signs with separate shifts by outcome, but only two with one shared, order-preserving scale.",
+      "summary": "Under the same error limit, group-specific shifts could reverse 32 of 39 regression signs. A shared recalibration could reverse only two.",
       "label": "Statistical learning"
     },
     "lens": {
@@ -81,16 +86,16 @@
       "status": "Open-source notebook",
       "url": "https://github.com/kshitiz-tech/TransformerLens/blob/df9d702a67598d8c0eb7ddbfe50a4312aeef605f/demos/Jacobian_Scopes_Demo.ipynb",
       "pr": "https://github.com/TransformerLensOrg/TransformerLens/pull/2154",
-      "summary": "I reproduced three token attribution scores on TinyStories-1M in 3 backward passes instead of 64.",
+      "summary": "I used vector–Jacobian products to match the full token attribution scores in 3 backward passes instead of 64 on TinyStories-1M.",
       "description": "How sensitive is the next prediction to each word in a prompt? I wrote a TransformerLens tutorial that uses PyTorch hooks and vector–Jacobian products to calculate Semantic, Temperature and Fisher scores. On TinyStories-1M, three backward passes matched the per-token scores from a 64-pass full Jacobian.",
-      "note": "The comparison counts backward passes for this example. It does not measure elapsed time."
+      "note": "The counts refer to backward passes for this model and prompt."
     },
     "drift": {
       "title": "ShiftGuard",
       "label": "ML reliability",
       "status": "Reproducible benchmark",
       "projectId": "shiftguard",
-      "summary": "I compared eight ways to detect model failure without labels. Across 12,000 evaluations, the best overall score was 0.799 ROC-AUC.",
+      "summary": "I tested eight ways to flag a failing classifier without labels. Across 12,000 evaluations, maximum marginal Wasserstein distance led at 0.799 ROC-AUC.",
       "description": "A drift alert is useful only if the change matters. I tested eight ways to measure drift against drops in balanced accuracy. Maximum marginal Wasserstein distance ranked first overall, but the population stability index ranked first on two of the three datasets."
     }
   },
@@ -98,7 +103,7 @@
     {
       "title": "agriculture-ai",
       "label": "Research Assistant · In development",
-      "description": "I’m preparing drone imagery of ramie plants for computer vision experiments. The first task is to make frames from different flights comparable before looking for signs of crop stress.",
+      "description": "I’m preparing drone images of ramie plants to study crop stress. My first step is to check whether changes between flights reflect the plants themselves or the way the images were taken.",
       "url": ""
     },
     {
@@ -153,8 +158,8 @@
     {
       "id": "shiftguard",
       "name": "ShiftGuard",
-      "category": "Machine learning · Model reliability",
-      "description": "I tested whether a change in incoming data could flag a drop of at least five percentage points in balanced accuracy, using only the inputs to raise the alarm.",
+      "category": "Model reliability",
+      "description": "I used changes in the inputs to flag a drop of at least five percentage points in balanced accuracy. I kept the labels aside until it was time to score the alerts.",
       "result": "Maximum marginal Wasserstein distance led overall at 0.799 ROC-AUC (95% CI 0.760–0.832).",
       "stack": [
         "Python",
@@ -177,8 +182,8 @@
       "caption": "Failure detection ROC curves from the full ShiftGuard experiment.",
       "question": "Can we spot a failing classifier before labels arrive?",
       "details": [
-        "I ran five classifier families on three datasets, varying the data distribution over 400 sequences. I measured drift without the labels, then used the labels to check whether the model had actually failed. Of 12,000 model evaluations, 3,429 crossed the failure threshold.",
-        "Raw KL divergence was infinite in all 2,400 distinct input windows because some observations fell into bins with no reference samples. Smoothing fixed the numerical problem. Whether a score gave a useful warning was a separate question."
+        "I evaluated five classifier families on three datasets, varying the data distribution over 400 sequences. Each time the data changed, I compared the drift score with the loss in balanced accuracy. Of 12,000 model evaluations, 3,429 crossed the failure threshold.",
+        "Raw KL divergence was infinite in all 2,400 distinct input windows. Some observations landed in bins with no reference samples. Smoothing made the scores finite, so I could include that version in the comparison."
       ],
       "highlights": [
         "Five random seeds per configuration",
@@ -223,7 +228,7 @@
         "Sensitivity analysis",
         "Simulation"
       ],
-      "result": "Outcome-specific shifts could flip 32 of 39 signs. A shared recalibration could flip two.",
+      "result": "Corrections below 0.2 SD could reverse 32 of 39 signs under separate outcome shifts and two under a shared recalibration.",
       "image": "assets/projects/wmsv.png",
       "image_alt": "Two rows of 39 marks. Group shifts could reverse 32 coefficients and a shared order-preserving recalibration could reverse two.",
       "caption": "Counts of possible sign reversals below 0.2 standard deviations of root mean square error.",
@@ -247,7 +252,7 @@
       "name": "F1 Race Analysis",
       "category": "Data science · Predictive modeling",
       "description": "I predicted podium finishes from qualifying, grid position and recent form. I kept pit stops in a separate analysis so race-day information could never leak into the predictions.",
-      "result": "Holdout ROC-AUC of 0.943 for podium finishes and a mean absolute error of 3.554 places for finishing position.",
+      "result": "On held-out data, the podium model scored 0.943 ROC-AUC. The finishing position model missed by 3.55 places on average.",
       "stack": [
         "Python",
         "pandas",
@@ -302,7 +307,7 @@
     {
       "id": "bayesian",
       "name": "Bayesian Linear Regression",
-      "category": "Statistical learning",
+      "category": "Data science · Bayesian inference",
       "description": "I fit a Bayesian model to California housing prices, then compared its prediction intervals with the errors it made.",
       "stack": [
         "Python",
@@ -508,7 +513,7 @@
     {
       "id": "money-manager",
       "name": "Money Manager",
-      "category": "Application development",
+      "category": "Software · Personal finance",
       "description": "A budgeting app for recording income and expenses, setting monthly budgets, and seeing where money goes.",
       "stack": [
         "Python",
