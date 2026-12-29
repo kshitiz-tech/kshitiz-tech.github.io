@@ -11,9 +11,9 @@
     "linkedin": "https://www.linkedin.com/in/kshitiz-neupane-930571216",
     "discipline": "Machine Learning & Data Science",
     "tagline": "Carpe Diem",
-    "intro": "I study how a shift in the data or a single word in a prompt can change a model’s prediction.",
+    "intro": "I am a curious fellow",
     "bio": [
-      "I’m a research assistant at the University of Southern Mississippi, majoring in computer science and mathematics."
+      "I love exploring abstract ideas and turning them into things people can use."
     ],
     "about": "I like to start with a prediction that seems reasonable and ask what would change it. In one project, that meant tracing a language model’s output back to individual tokens. In another, it meant working out how many hours someone would have to misreport to reverse a regression result.",
     "personal": "I also play piano and help organize tournaments as secretary of the USM Badminton Club."
