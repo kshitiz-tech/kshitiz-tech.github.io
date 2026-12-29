@@ -1,23 +1,23 @@
+// Render the full React views at build time. Browsers only download the small interaction script.
 import { build } from 'esbuild';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = resolve(process.argv[2]);
-const result = await build({
-  absWorkingDir: root,
-  entryPoints: ['src/App.jsx'],
-  outdir: resolve(output, 'assets'),
-  entryNames: 'app-[hash]',
-  bundle: true,
-  minify: true,
-  jsx: 'automatic',
-  format: 'iife',
-  target: ['es2022'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  legalComments: 'inline',
-  metafile: true,
-  logLevel: 'silent',
-});
-const entry = Object.entries(result.metafile.outputs).find(([, info]) => info.entryPoint);
-console.log(JSON.stringify({ script: `assets/${entry[0].split('/').at(-1)}` }));
+const temporary = await mkdtemp(join(tmpdir(), 'kn-render-'));
+const file = join(temporary, 'views.cjs');
+try {
+  const { data, study } = JSON.parse(readFileSync(0, 'utf8'));
+  await build({
+    absWorkingDir: root, entryPoints: ['src/App.jsx'], outfile: file,
+    bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic', target: ['node20'],
+    define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'silent',
+  });
+  const { default: views } = await import(pathToFileURL(file).href);
+  process.stdout.write(JSON.stringify(views.renderViews(data, study)));
+} finally {
+  await rm(temporary, { recursive: true, force: true });
+}

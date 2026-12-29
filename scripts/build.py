@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle the React portfolio and generate the matching LaTeX resume."""
+"""Render the public React portfolio and its optional single-page LaTeX resume."""
 
 import argparse
 from datetime import date
@@ -13,7 +13,7 @@ import shutil
 from string import Template
 import subprocess
 import tempfile
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 RESUME_NAME = "Kshitiz-Neupane-Resume"
@@ -57,6 +57,12 @@ def validate_content(data):
                     raise ValueError(f"Resume project needs {field}")
     urls = [data["profile"][k] for k in ("github", "linkedin")]
     urls += [p.get("url", "") for p in data["projects"] + data["now"]]
+    profiles = data["research"]
+    urls += [profiles["publication"]["url"],
+             profiles["publication"]["scholar_url"], profiles["lens"]["url"], profiles["lens"]["pr"]]
+    for item in [*data["now"], profiles["drift"], profiles["current"]]:
+        if item.get("projectId") and item["projectId"] not in ids:
+            raise ValueError("Unknown project referenced in research or ongoing work")
     for url in filter(None, urls):
         parts = urlsplit(url)
         if parts.scheme != "https" or not parts.netloc or parts.username or re.search(r"[\s<>]", url):
@@ -78,115 +84,112 @@ def project_assets(data):
     return assets
 
 
-def render_site(data, script="assets/app.js"):
-    """The HTML shell contains no inactive pages; React owns the single main view."""
-    person = {
-        "@type": "Person", "@id": f"{SITE_URL}/#person",
-        "name": data["profile"]["name"],
-        "description": data["profile"]["intro"],
-        "image": f"{SITE_URL}/assets/avatar_sketch_under_1mb.jpg",
-        "url": f"{SITE_URL}/",
-        "sameAs": [data["profile"]["github"], data["profile"]["linkedin"]],
-        "alumniOf": {"@type": "CollegeOrUniversity", "name": data["education"]["institution"]},
+ROUTES = {"research": "Research", "work": "Projects", "about": "About", "now": "Now"}
+
+
+def page_paths(data):
+    return {
+        "top": "",
+        **{key: key + "/" for key in ROUTES},
+        **{f"project-{p['id']}": f"projects/{p['id']}/" for p in data["projects"]},
     }
-    structured_data = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebSite", "name": f"{data['profile']['name']} | Machine Learning & Data Science", "url": f"{SITE_URL}/", "author": {"@id": person["@id"]}},
-        person,
-    ]}
-    return Template((ROOT / "templates/index.html").read_text()).substitute(
-        name=escape(data["profile"]["name"], quote=True),
-        description=escape(f"{data['profile']['name']} — {data['profile']['intro']}", quote=True),
-        title=escape(f"{data['profile']['name']} | Machine Learning & Data Science", quote=True),
-        structured_data=safe_json(structured_data),
-        stylesheet="styles.css?v=" + hashlib.sha256((ROOT / "styles.css").read_bytes()).hexdigest()[:12],
-        script=escape(script, quote=True),
-    )
 
 
-def render_static_page(data, *, title, description, canonical, image, content, prefix, structured_data):
-    profile = data["profile"]
-    resume_options = "".join(
-        f'<a href="{prefix}/{escape(resume["file"], quote=True)}" download>'
-        f'<span><strong>{escape(resume["label"])}</strong><small>{escape(resume["description"])}</small></span>'
-        '<span aria-hidden="true">↓</span></a>'
-        for resume in data["resumes"]
-    )
-    return Template((ROOT / "templates/static.html").read_text()).substitute(
-        title=escape(title, quote=True),
-        description=escape(description, quote=True),
-        canonical=escape(canonical, quote=True),
-        image=escape(image, quote=True),
-        structured_data=safe_json(structured_data),
-        prefix=prefix,
-        stylesheet="styles.css?v=" + hashlib.sha256((ROOT / "styles.css").read_bytes()).hexdigest()[:12],
-        content=content,
-        name=escape(profile["name"], quote=True),
-        year=data["updated"][:4],
-        github=escape(profile["github"], quote=True),
-        linkedin=escape(profile["linkedin"], quote=True),
-        email=escape(profile["email"], quote=True),
-        resume_options=resume_options,
-    )
-
-
-def render_project_page(data, project, next_project):
-    h = lambda value: escape(str(value), quote=True)
-    prefix = "../.."
-    canonical = f"{SITE_URL}/projects/{project['id']}/"
-    visuals = [{"image": project["image"], "alt": project["image_alt"], "caption": project["caption"]}, *project.get("gallery", [])]
-    repository = f'<a class="project-link" href="{h(project["url"])}">View repository ↗</a>' if project.get("url") else ""
-    paragraphs = "".join(f"<p>{h(paragraph)}</p>" for paragraph in project["details"])
-    highlights = "".join(f"<li>{h(item)}</li>" for item in project["highlights"])
-    tags = "".join(f"<li>{h(item)}</li>" for item in project["stack"])
-    gallery = "".join(
-        f'<figure class="{"wide" if index == 0 else ""}"><a href="{prefix}/{h(visual["image"])}" aria-label="Open full-size image: {h(visual["caption"])}"><img src="{prefix}/{h(visual["image"])}" alt="{h(visual["alt"])}" width="1000" height="650" loading="lazy"></a><figcaption>{h(visual["caption"])}</figcaption></figure>'
-        for index, visual in enumerate(visuals)
-    )
-    gallery_section = f'<section class="project-page-gallery" aria-labelledby="gallery-title"><div class="gallery-heading"><p class="eyebrow">Project visuals</p><h2 id="gallery-title">Results and interface</h2><p>Open any image to see it at full size.</p></div><div class="detail-gallery">{gallery}</div></section>' if len(visuals) > 1 else ""
-    content = f'''<article class="project-page wrap" aria-labelledby="project-page-title">
-      <a class="back-link" href="{prefix}/#work">← Back to work</a>
-      <header class="project-page-header"><div><p class="project-category">{h(project["category"])}</p><h1 class="page-title" id="project-page-title">{h(project["name"])}</h1><p class="project-page-question">{h(project["question"])}</p></div><div class="project-page-summary"><p>{h(project["description"])}</p>{repository}</div></header>
-      <figure class="project-page-lead"><a href="{prefix}/{h(project["image"])}"><img src="{prefix}/{h(project["image"])}" alt="{h(project["image_alt"])}" width="1400" height="900"></a><figcaption>{h(project["caption"])}</figcaption></figure>
-      <div class="project-page-content"><section aria-labelledby="about-project"><p class="eyebrow">About the project</p><h2 id="about-project">What it is</h2>{paragraphs}</section><aside><p class="eyebrow">What it includes</p><ul>{highlights}</ul><p class="eyebrow tools-label">Tools</p><ul class="tags" aria-label="Technologies">{tags}</ul></aside></div>
-      {gallery_section}
-      <nav class="project-next" aria-label="Project navigation"><span>Next project</span><a href="../{h(next_project["id"])}/">{h(next_project["name"])} ↗</a></nav>
-    </article>'''
-    if project["id"] == "wmsv":
-        content = Template((ROOT / "templates/wmsv.html").read_text()).substitute(
-            question=h(project["question"]), author=h(data["profile"]["name"]),
-            next_id=h(next_project["id"]), next_name=h(next_project["name"]),
-        )
-    structured_data = {"@context": "https://schema.org", "@type": "CreativeWork", "name": project["name"], "description": project["description"], "url": canonical, "image": f"{SITE_URL}/{project['image']}", "creator": {"@type": "Person", "name": data["profile"]["name"], "url": f"{SITE_URL}/"}}
-    if project.get("url"):
-        structured_data["sameAs"] = project["url"]
-    return render_static_page(data, title=f"{project['name']} | {data['profile']['name']}", description=project["description"], canonical=canonical, image=f"{SITE_URL}/{project['image']}", content=content, prefix=prefix, structured_data=structured_data)
-
-
-def render_research_page(data):
-    h = lambda value: escape(str(value), quote=True)
-    research = data["research"]
-    paper = research["publication"]
-    current = research["current"]
-    content = f'''<section class="research-section wrap" aria-labelledby="research-title">
-      <div class="research-heading"><p class="eyebrow">Research</p><h1 class="page-title" id="research-title">What I’m studying</h1></div>
-      <div class="research-entries"><article class="research-entry"><p class="eyebrow">{h(paper["status"])}</p><h2>{h(paper["title"])}</h2><p class="paper-subtitle">{h(paper["subtitle"])}</p><p class="paper-authors">{h(paper["authors"])}</p><p>{h(paper["description"])}</p><div class="paper-links"><a href="{h(paper["url"])}">Read the paper ↗</a><a href="{h(paper["scholar_url"])}">Google Scholar ↗</a></div></article>
-      <article class="research-entry"><p class="eyebrow">{h(current["status"])}</p><h2>{h(current["title"])}</h2><p>{h(current["description"])}</p><div class="paper-links"><a href="../projects/{h(current['projectId'])}/">Explore the study ↗</a></div></article>
-      <div class="research-interest"><p class="eyebrow">Also interested in</p><h2>{h(research["title"])}</h2><p>{h(research["description"])}</p></div></div>
-    </section>'''
-    structured_data = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Research | {data['profile']['name']}", "description": research["description"], "url": f"{SITE_URL}/research/", "about": [paper["title"], current["title"]], "author": {"@type": "Person", "name": data["profile"]["name"]}}
-    return render_static_page(data, title=f"Research | {data['profile']['name']}", description=f"Research by {data['profile']['name']} on social engineering detection, measurement sensitivity, and reliable AI.", canonical=f"{SITE_URL}/research/", image=f"{SITE_URL}/assets/avatar_sketch_under_1mb.jpg", content=content, prefix="..", structured_data=structured_data)
-
-
-def bundle_react(output):
+def render_views(data):
+    """Use the same layout and relative link helpers for every route."""
     if not shutil.which("node") or not (ROOT / "node_modules/esbuild").is_dir():
-        raise ValueError("Install Node.js and run npm ci before building the React portfolio.")
+        raise ValueError("Install Node.js and run npm ci before building the portfolio.")
+    projects = data["projects"]
+    pos = next(i for i, p in enumerate(projects) if p["id"] == "wmsv")
+    following = projects[(pos + 1) % len(projects)]
+    study = Template((ROOT / "templates/wmsv.html").read_text()).substitute(
+        question=escape(projects[pos]["question"]), author=escape(data["profile"]["name"]),
+        next_id=escape(following["id"]), next_name=escape(following["name"]),
+    )
     result = subprocess.run(
-        ["node", str(ROOT / "scripts/build-web.mjs"), str(output)],
+        ["node", str(ROOT / "scripts/build-web.mjs")], input=json.dumps({"data": data, "study": study}),
         cwd=ROOT, capture_output=True, text=True, check=False,
     )
     if result.returncode:
-        raise ValueError("React build failed:\n" + result.stderr[-3500:])
-    return json.loads(result.stdout)["script"]
+        raise ValueError("Rendering failed:\n" + result.stderr[-3500:])
+    return json.loads(result.stdout)
+
+
+def metadata(data, key, path):
+    profile = data["profile"]
+    url = f"{SITE_URL}/{path}"
+    name = profile["name"]
+    study = data["research"]
+    person = {
+        "@type": "Person", "@id": f"{SITE_URL}/#person", "name": name, "url": f"{SITE_URL}/",
+        "description": profile["intro"], "jobTitle": "Research Assistant",
+        "image": f"{SITE_URL}/assets/avatar_sketch_under_1mb.jpg",
+        "sameAs": [profile["github"], profile["linkedin"]],
+        "affiliation": {"@type": "CollegeOrUniversity", "name": data["education"]["institution"]},
+        "knowsAbout": ["Machine learning", "Data science", "Interpretability", "Statistical learning"],
+    }
+    descriptions = {
+        "top": f"{name} studies model reliability, interpretability and measurement error at the University of Southern Mississippi. Explore the research, data and code.",
+        "work": "Eight projects in machine learning, statistics, data science and software engineering, including ShiftGuard and Formula 1 race prediction.",
+        "research": f"Research by {name} on distribution shift, logistic regression sensitivity, token attribution and email networks.",
+        "now": "Current research on feedback in math reasoning, measurement error and crop monitoring from drone imagery.",
+        "about": profile["bio"][0] + " Research experience, education and technical skills.",
+    }
+    title = f"{ROUTES.get(key)} | {name}" if key in ROUTES else f"{name} | Machine Learning & Data Science"
+    image, alt = person["image"], "Pencil sketch portrait of " + name
+    page = {"@type": "WebPage", "url": url, "author": {"@id": person["@id"]}}
+    if key == "top":
+        page["@type"] = "WebSite"
+    elif key == "research":
+        paper = study["publication"]
+        page.update({
+            "@type": "CollectionPage",
+            "hasPart": [
+                {"@type": "ScholarlyArticle", "name": paper["title"] + " — " + paper["subtitle"],
+                 "url": paper["url"], "creativeWorkStatus": "Preprint", "datePublished": "2026"},
+                {"@type": "CreativeWork", "name": study["lens"]["title"], "url": study["lens"]["url"]},
+                *[{"@type": "CreativeWork", "name": study[k]["title"],
+                   "url": f"{SITE_URL}/projects/{study[k]['projectId']}/"} for k in ("current", "drift")],
+            ],
+        })
+    elif key == "about":
+        page.update({"@type": "ProfilePage", "mainEntity": {"@id": person["@id"]}})
+    elif key.startswith("project-"):
+        project = next(p for p in data["projects"] if p["id"] == key[8:])
+        title = f"{project['name']} | {name}"
+        descriptions[key] = project["description"]
+        if not project["image"].endswith(".svg"):
+            image, alt = f"{SITE_URL}/{project['image']}", project["image_alt"]
+        page.update({"@type": "CreativeWork", "image": image})
+        if project.get("url"):
+            page["sameAs"] = project["url"]
+    page.update({"name": title, "description": descriptions[key]})
+    graph = {"@context": "https://schema.org", "@graph": [page, person]}
+    return dict(title=title, description=descriptions[key], canonical=url, name=name, image=image,
+                image_alt=alt, card="summary" if image == person["image"] else "summary_large_image",
+                og_type="article" if key.startswith("project-") else "website"), graph
+
+
+def versioned(path):
+    digest = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
+    return f"{path}?v={digest}"
+
+
+def render_site(data, key="top", views=None):
+    paths = page_paths(data)
+    if views is None:
+        views = render_views(data)
+    path = paths[key]
+    values, graph = metadata(data, key, path)
+    legacy = ""
+    if key == "top":
+        redirects = {k.replace("project-", "project/", 1): v for k, v in paths.items() if v}
+        legacy = Template((ROOT / "templates/index.html").read_text()).substitute(legacy_routes=safe_json(redirects))
+    return Template((ROOT / "templates/static.html").read_text()).substitute(
+        **{k: escape(v, quote=True) for k, v in values.items()}, structured_data=safe_json(graph),
+        legacy=legacy, content=views[key], prefix="../" * path.count("/"),
+        stylesheet=versioned("styles.css"), script=versioned("src/behavior.js").replace("src/", "assets/"),
+    )
 
 
 def tex(value):
@@ -241,15 +244,26 @@ class PageLinks(HTMLParser):
                 self.links.append(values[attr])
 
 
-def validate_site(html, output):
+def validate_site(html, output, location=None):
     parser = PageLinks()
     parser.feed(html)
+    root = output.resolve()
+    base = location.parent if location else root
     for link in parser.links:
-        if link.startswith("#"):
-            if link[1:] not in parser.ids:
+        parts = urlsplit(link)
+        if parts.scheme in ("https", "mailto"):
+            continue
+        if parts.scheme or parts.netloc or parts.path.startswith("/"):
+            raise ValueError(f"Unsafe or absolute link: {link}")
+        if not parts.path:
+            if parts.fragment not in parser.ids:
                 raise ValueError(f"Broken section link: {link}")
-        elif not urlsplit(link).scheme and not (output / urlsplit(link).path).is_file():
-            raise ValueError(f"Missing local asset: {link}")
+            continue
+        target = (base / unquote(parts.path)).resolve()
+        if target.is_dir():
+            target = target / "index.html"
+        if not target.is_relative_to(root) or not target.is_file():
+            raise ValueError(f"Missing or non-public local target: {link}")
 
 
 def compile_resume(source):
@@ -273,31 +287,47 @@ def compile_resume(source):
         return (working / f"{RESUME_NAME}.pdf").read_bytes()
 
 
+def asset_paths(data):
+    return [
+        *PUBLIC_ASSETS, "assets/avatar_sketch_under_1mb.jpg",
+        "assets/Kshitiz_Neupane_Measurement_Error.pdf", "styles.css", "assets/behavior.js",
+        *(resume["file"] for resume in data["resumes"]), *project_assets(data),
+    ]
+
+
+def public_paths(data):
+    return {
+        ".nojekyll", "robots.txt", "sitemap.xml", *asset_paths(data),
+        *(path + "index.html" for path in page_paths(data).values()),
+    }
+
+
 def build(output, include_resume=False):
     data = json.loads((ROOT / "content/profile.json").read_text())
     validate_content(data)
     source = render_resume(data)
-    pdf = compile_resume(source) if include_resume else (ROOT / PUBLIC_ASSETS[0]).read_bytes()
+    pdf = compile_resume(source) if include_resume else None
+    views = render_views(data)
+    paths = page_paths(data)
+    if views.keys() != paths.keys():
+        raise ValueError("Page manifest and rendered routes disagree")
     output.mkdir(parents=True, exist_ok=True)
-    (output / "assets").mkdir(exist_ok=True)
-    html = render_site(data, bundle_react(output))
-    # Explicit public-file list keeps source notes and tooling out of the deployment.
-    (output / PUBLIC_ASSETS[0]).write_bytes(pdf)
-    for asset in ("assets/Kshitiz_Neupane_Measurement_Error.pdf", "styles.css", "assets/favicon.svg", "assets/avatar_sketch_under_1mb.jpg", *(resume["file"] for resume in data["resumes"]), *project_assets(data)):
-        (output / asset).parent.mkdir(parents=True, exist_ok=True)
-        if (ROOT / asset).resolve() != (output / asset).resolve():
-            shutil.copy2(ROOT / asset, output / asset)
-    validate_site(html, output)
-    (output / "index.html").write_text(html)
-    research_dir = output / "research"
-    research_dir.mkdir(exist_ok=True)
-    (research_dir / "index.html").write_text(render_research_page(data))
-    for index, project in enumerate(data["projects"]):
-        project_dir = output / "projects" / project["id"]
-        project_dir.mkdir(parents=True, exist_ok=True)
-        next_project = data["projects"][(index + 1) % len(data["projects"])]
-        (project_dir / "index.html").write_text(render_project_page(data, project, next_project))
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/research/", *(f"{SITE_URL}/projects/{project['id']}/" for project in data["projects"])]
+    for asset in asset_paths(data):
+        target = output / asset
+        origin = ROOT / ("src/behavior.js" if asset == "assets/behavior.js" else asset)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if asset == PUBLIC_ASSETS[0] and pdf is not None:
+            target.write_bytes(pdf)
+        elif origin.resolve() != target.resolve():
+            shutil.copy2(origin, target)
+    for key, path in paths.items():
+        target = output / path / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render_site(data, key, views))
+    for path in paths.values():
+        page = output / path / "index.html"
+        validate_site(page.read_text(), output, page)
+    urls = [f"{SITE_URL}/{path}" for path in paths.values()]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(f"  <url><loc>{escape(url)}</loc><lastmod>{data['updated']}</lastmod></url>\n" for url in urls)
     (output / "sitemap.xml").write_text(sitemap + "</urlset>\n")
@@ -305,9 +335,9 @@ def build(output, include_resume=False):
     (output / ".nojekyll").touch()
     (ROOT / "resume").mkdir(exist_ok=True)
     (ROOT / f"resume/{RESUME_NAME}.tex").write_text(source)
-    print(f"Built React portfolio at {output}/index.html; checked bundled assets.")
+    print(f"Built {len(paths)} pages at {output}/index.html and checked all local links.")
     if include_resume:
-        print("Compiled and checked the one-page resume PDF (no overflowing text).")
+        print("Compiled the single-page resume and checked text overflow.")
 
 
 if __name__ == "__main__":
