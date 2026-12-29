@@ -218,24 +218,24 @@ test.describe('without JavaScript', () => {
 });
 
 
-test('verify the live homepage and About bios', async ({page}, testInfo) => {
-  const version = 'f2126b9190';
-  const {profile} = JSON.parse(readFileSync(new URL('../../content/profile.json', import.meta.url)));
+test('live About page matches the personal bio and keeps the home introduction', async ({ page }, testInfo) => {
+  const { profile } = JSON.parse(readFileSync(new URL('../../content/profile.json', import.meta.url)));
+  const origin = 'https://kshitiz-tech.com/';
+  const query = '?v=54aeb49333';
   const device = testInfo.project.name;
-  if (device === 'mobile') await page.setViewportSize({width:390,height:844});
-  const path = device === 'tablet' ? 'about/' : '';
-  const url = 'https://kshitiz-tech.com/' + path + '?v=' + version;
-  const response = await page.goto(url, {waitUntil:'domcontentloaded',timeout:20000});
+  if (device === 'mobile') await page.setViewportSize({width:390, height:844});
+  const response = await page.goto(origin + 'about/' + query, {waitUntil:'domcontentloaded', timeout:20000});
   expect(response.status()).toBe(200);
-  const intro = page.locator(path ? '.about-intro .bio' : '.intro-copy');
-  await expect(intro.locator('p.lead')).toHaveText(path ? profile.bio[0] : profile.intro);
-  if (!path) await expect(intro.locator('p').nth(1)).toHaveText(profile.bio[0]);
-  await expect(page.locator('main')).toContainText(profile.bio[0]);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const intro = page.locator('.about-intro .bio');
+  await expect(intro.locator('p')).toHaveText([profile.bio[0], profile.about, profile.personal]);
+  await expect(intro).not.toContainText(/project|regression|individual tokens/i);
+  await expect(intro).toContainText('politics and leadership');
+  await expect(intro).toContainText('nature');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('.portrait img').evaluate(el => el.decode());
-  console.log('[bio]', device, response.status(), await intro.locator('p.lead').textContent());
-  const image = await page.screenshot({type:'jpeg',quality:90,fullPage:true});
-  const bytes = image.toString('base64');
-  const name = path ? 'about-tablet' : 'home-' + device;
-  for (let i=0;i<bytes.length;i+=7200) console.log('PagePreview|' + name + '|' + i + '|' + bytes.slice(i, i + 7200));
+  console.log('[about]',device,response.status(),'checked all personal paragraphs');
+  const bytes = (await page.screenshot({type:'jpeg', quality:85, fullPage:true})).toString('base64');
+  for (let i=0; i<bytes.length; i+=7200) console.log('PagePreview|about-' + device + '|' + i + '|' + bytes.slice(i,i+7200));
+  await page.goto(origin + query, {waitUntil:'domcontentloaded',timeout:15000});
+  await expect(page.locator('.intro-copy p')).toHaveText([profile.intro,profile.bio[0]]);
 });
