@@ -67,7 +67,7 @@ class BuildTests(unittest.TestCase):
             files = {str(p.relative_to(output)) for p in output.rglob("*") if p.is_file()}
             bundles = {name for name in files if name.startswith("assets/app-") and name.endswith(".js")}
             self.assertEqual(len(bundles), 1)
-            self.assertEqual(files - bundles, {"index.html", "styles.css", ".nojekyll", "robots.txt", "sitemap.xml", "research/index.html", *(f"projects/{project['id']}/index.html" for project in self.data["projects"]), "assets/favicon.svg", "assets/avatar_sketch_under_1mb.jpg", "assets/Kshitiz-Neupane-Resume.pdf", *(resume["file"] for resume in self.data["resumes"]), *builder.project_assets(self.data)})
+            self.assertEqual(files - bundles, {"index.html", "styles.css", ".nojekyll", "robots.txt", "sitemap.xml", "research/index.html", "assets/Kshitiz_Neupane_Measurement_Error.pdf", *(f"projects/{project['id']}/index.html" for project in self.data["projects"]), "assets/favicon.svg", "assets/avatar_sketch_under_1mb.jpg", "assets/Kshitiz-Neupane-Resume.pdf", *(resume["file"] for resume in self.data["resumes"]), *builder.project_assets(self.data)})
             self.assertIn(next(iter(bundles)), (output / "index.html").read_text())
             self.assertNotIn("/home/", (output / "index.html").read_text())
 
@@ -82,6 +82,12 @@ class BuildTests(unittest.TestCase):
             self.assertIn('rel="canonical" href="https://kshitiz-tech.com/"', home)
             self.assertIn('rel="canonical" href="https://kshitiz-tech.com/research/"', research)
             self.assertIn('rel="canonical" href="https://kshitiz-tech.com/projects/shiftguard/"', project)
+            wmsv = (output / "projects/wmsv/index.html").read_text()
+            self.assertIn('../projects/wmsv/', research)
+            self.assertIn('href="https://kshitiz-tech.com/projects/wmsv/"', wmsv)
+            self.assertIn('https://kshitiz-tech.com/projects/wmsv/', sitemap)
+            self.assertIn('352,040', wmsv)
+            self.assertIn('href="../../assets/Kshitiz_Neupane_Measurement_Error.pdf"', wmsv)
             self.assertIn("Can distribution shift warn us", project)
             self.assertIn("shiftguard-auroc.png", project)
             self.assertIn("https://kshitiz-tech.com/projects/shiftguard/", sitemap)

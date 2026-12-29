@@ -103,17 +103,17 @@ test('published files work from a GitHub Pages repository subpath', async ({ pag
 
 test('project images load and filters show the correct work', async ({ page }) => {
   await page.goto('/#work');
-  await expect(page.locator('.project')).toHaveCount(3);
+  await expect(page.locator('.project')).toHaveCount(4);
   for (const image of await page.locator('.project img').all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
   }
   await page.getByRole('button', { name: 'Machine learning', exact: true }).click();
-  await expect(page.locator('.project')).toHaveCount(3);
+  await expect(page.locator('.project')).toHaveCount(4);
   await expect(page.locator('#project-shiftguard')).toBeVisible();
   await expect(page.locator('#project-f1')).toHaveCount(0);
   await page.getByRole('button', { name: 'Data science', exact: true }).click();
-  await expect(page.locator('.project')).toHaveCount(3);
+  await expect(page.locator('.project')).toHaveCount(4);
   await expect(page.locator('#project-f1')).toBeVisible();
   await page.getByRole('button', { name: 'Software', exact: true }).click();
   await expect(page.locator('.project')).toHaveCount(3);
@@ -131,8 +131,8 @@ test('project images load and filters show the correct work', async ({ page }) =
 
 test('ongoing work and the short bio reflect the current profile', async ({ page }) => {
   await page.goto('/#now');
-  await expect(page.locator('.now-item h2')).toHaveText(['agriculture-ai', 'WMSV', 'solver-verifier-research']);
-  await expect(page.locator('.now-item a')).toHaveCount(0);
+  await expect(page.locator('.now-item h2')).toHaveText(['agriculture-ai', 'WMSV ↗', 'solver-verifier-research']);
+  await expect(page.locator('.now-item a')).toHaveAttribute('href', 'projects/wmsv/');
   await page.locator('nav a[href="#about"]').click();
   await expect(page.locator('.bio')).toContainText('I am a student passionate about machine learning');
   await expect(page.locator('.bio')).toContainText('badminton');
@@ -169,4 +169,26 @@ test('every project has its own page with details and project visuals', async ({
   await expect(page.locator('#project-page-title')).toHaveText('F1 Race Analysis');
   await page.locator('.back-link').click();
   await expectOnlyPage(page, 'work');
+});
+
+test('WMSV research page illustrates the sign change and offers the brief', async ({ page }) => {
+  await page.goto('/research/');
+  await page.getByRole('link', { name: /Explore the study/ }).click();
+  await expect(page).toHaveURL(/\/projects\/wmsv\/$/);
+  await expect(page.locator('#sign')).toContainText('Positive');
+  await page.getByRole('button', { name: 'At the threshold' }).click();
+  await expect(page.locator('#sign')).toContainText('boundary');
+  await page.getByRole('slider').press('ArrowRight');
+  await expect(page.locator('#sign')).toContainText('Negative');
+  await page.getByRole('button', { name: 'Equal bias' }).click();
+  await expect(page.locator('#sign')).toContainText('Positive');
+  const ready = page.waitForEvent('download');
+  await page.getByRole('link', { name: /One-page PDF/ }).click();
+  const brief = await ready;
+  expect(brief.suggestedFilename()).toBe('Kshitiz_Neupane_Measurement_Error.pdf');
+  expect(await brief.failure()).toBeNull();
+  for (const width of [320, 390, 960, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });

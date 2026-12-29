@@ -151,6 +151,11 @@ def render_project_page(data, project, next_project):
       {gallery_section}
       <nav class="project-next" aria-label="Project navigation"><span>Next project</span><a href="../{h(next_project["id"])}/">{h(next_project["name"])} ↗</a></nav>
     </article>'''
+    if project["id"] == "wmsv":
+        content = Template((ROOT / "templates/wmsv.html").read_text()).substitute(
+            question=h(project["question"]), author=h(data["profile"]["name"]),
+            next_id=h(next_project["id"]), next_name=h(next_project["name"]),
+        )
     structured_data = {"@context": "https://schema.org", "@type": "CreativeWork", "name": project["name"], "description": project["description"], "url": canonical, "image": f"{SITE_URL}/{project['image']}", "creator": {"@type": "Person", "name": data["profile"]["name"], "url": f"{SITE_URL}/"}}
     if project.get("url"):
         structured_data["sameAs"] = project["url"]
@@ -165,7 +170,7 @@ def render_research_page(data):
     content = f'''<section class="research-section wrap" aria-labelledby="research-title">
       <div class="research-heading"><p class="eyebrow">Research</p><h1 class="page-title" id="research-title">What I’m studying</h1></div>
       <div class="research-entries"><article class="research-entry"><p class="eyebrow">{h(paper["status"])}</p><h2>{h(paper["title"])}</h2><p class="paper-subtitle">{h(paper["subtitle"])}</p><p class="paper-authors">{h(paper["authors"])}</p><p>{h(paper["description"])}</p><div class="paper-links"><a href="{h(paper["url"])}">Read the paper ↗</a><a href="{h(paper["scholar_url"])}">Google Scholar ↗</a></div></article>
-      <article class="research-entry"><p class="eyebrow">{h(current["status"])}</p><h2>{h(current["title"])}</h2><p>{h(current["description"])}</p></article>
+      <article class="research-entry"><p class="eyebrow">{h(current["status"])}</p><h2>{h(current["title"])}</h2><p>{h(current["description"])}</p><div class="paper-links"><a href="../projects/{h(current['projectId'])}/">Explore the study ↗</a></div></article>
       <div class="research-interest"><p class="eyebrow">Also interested in</p><h2>{h(research["title"])}</h2><p>{h(research["description"])}</p></div></div>
     </section>'''
     structured_data = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Research | {data['profile']['name']}", "description": research["description"], "url": f"{SITE_URL}/research/", "about": [paper["title"], current["title"]], "author": {"@type": "Person", "name": data["profile"]["name"]}}
@@ -278,7 +283,7 @@ def build(output, include_resume=False):
     html = render_site(data, bundle_react(output))
     # Explicit public-file list keeps source notes and tooling out of the deployment.
     (output / PUBLIC_ASSETS[0]).write_bytes(pdf)
-    for asset in ("styles.css", "assets/favicon.svg", "assets/avatar_sketch_under_1mb.jpg", *(resume["file"] for resume in data["resumes"]), *project_assets(data)):
+    for asset in ("assets/Kshitiz_Neupane_Measurement_Error.pdf", "styles.css", "assets/favicon.svg", "assets/avatar_sketch_under_1mb.jpg", *(resume["file"] for resume in data["resumes"]), *project_assets(data)):
         (output / asset).parent.mkdir(parents=True, exist_ok=True)
         if (ROOT / asset).resolve() != (output / asset).resolve():
             shutil.copy2(ROOT / asset, output / asset)

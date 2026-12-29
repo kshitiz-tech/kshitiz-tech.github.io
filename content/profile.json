@@ -1,5 +1,5 @@
 {
-  "updated": "2026-09-27",
+  "updated": "2026-12-28",
   "profile": {
     "name": "Kshitiz Neupane",
     "initials": "KN",
@@ -60,6 +60,7 @@
     },
     "current": {
       "title": "WMSV",
+      "projectId": "wmsv",
       "status": "Ongoing research",
       "description": "I’m studying how errors in recorded data can change a regression’s conclusion. The aim is to understand how much a measurement would need to change before a relationship switches direction."
     }
@@ -75,6 +76,7 @@
       "title": "WMSV",
       "label": "Ongoing research",
       "description": "I’m studying how errors in recorded data can change a regression’s conclusion. The aim is to understand how much a measurement would need to change before a relationship switches direction.",
+      "projectId": "wmsv",
       "url": ""
     },
     {
@@ -166,6 +168,35 @@
           "alt": "Chart showing how early ShiftGuard metrics warn before model failure.",
           "caption": "Warning lead time"
         }
+      ]
+    },
+    {
+      "id": "wmsv",
+      "name": "WMSV",
+      "category": "Statistical learning · Research",
+      "group": "Statistical learning",
+      "featured": true,
+      "resume": false,
+      "url": "",
+      "question": "How much measurement error can reverse a regression result?",
+      "description": "I studied how errors in a single input can change the sign of a logistic regression coefficient. Across 15 public analyses, the pattern of errors mattered as much as their size.",
+      "stack": [
+        "Logistic regression",
+        "Sensitivity analysis",
+        "Simulation"
+      ],
+      "result": "With the same limit on measurement error, group shifts could reverse 32 of 39 signs. A shared recalibration could reverse only two.",
+      "image": "assets/projects/wmsv.png",
+      "image_alt": "Two rows of 39 marks. Group shifts could reverse 32 coefficients and a shared order-preserving recalibration could reverse two.",
+      "caption": "Counts of possible sign reversals below 0.2 standard deviations of root mean square error.",
+      "highlights": [
+        "15 public analyses",
+        "39 selected coefficients",
+        "352,040 simulation refits"
+      ],
+      "details": [
+        "I wanted to know how far an input would need to move to erase a relationship. At a coefficient of zero, the input drops out of the model. We used that fact to solve for the smallest correction directly.",
+        "We checked the result by refitting on both sides of the predicted threshold."
       ]
     },
     {

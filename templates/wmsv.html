@@ -1,0 +1,112 @@
+<article class="wm wrap" aria-labelledby="wm-title">
+  <a class="wm-back" href="../../research/">← Research</a>
+  <header class="wm-hero">
+    <div>
+      <p class="wm-label">WMSV &nbsp; / &nbsp; Statistical learning</p>
+      <h1 id="wm-title">$question</h1>
+      <p class="wm-author">$author &nbsp; · &nbsp; University of Southern Mississippi</p>
+      <p class="wm-intro">I wanted to know how much one recorded input would have to change for a positive association to turn negative. Across 15 public analyses, the answer depended on <em>how</em> the input was measured.</p>
+      <div class="wm-links">
+        <a href="#hours">Try the income example ↓</a>
+        <a href="../../assets/Kshitiz_Neupane_Measurement_Error.pdf" download>One-page PDF ↓</a>
+      </div>
+    </div>
+    <figure class="wm-chart" aria-labelledby="wm-chart-title">
+      <p class="wm-label">01 &nbsp; / &nbsp; Results</p>
+      <h2 id="wm-chart-title">Which signs could flip?</h2>
+      <p class="wm-limit">Same 39 coefficients · Changes below 0.2 SD</p>
+      <div class="wm-row"><p>Different shifts by outcome</p><strong>32 <small>/ 39</small></strong></div>
+      <div class="wm-strips" style="--n:32" aria-hidden="true"></div>
+      <div class="wm-row"><p>One order-preserving scale</p><strong>2 <small>/ 39</small></strong></div>
+      <div class="wm-strips" style="--n:2" aria-hidden="true"></div>
+      <figcaption>Each stripe represents one coefficient. Gold counts the signs that could reverse under each error pattern.</figcaption>
+    </figure>
+  </header>
+  <section class="wm-section" id="hours">
+    <div>
+      <p class="wm-label">02 &nbsp; / &nbsp; Interactive example</p>
+      <h2>What if people overreport their work hours?</h2>
+      <p>In a 2018 Census analysis of 625,933 people, reporting longer workweeks was associated with higher odds of earning above the income cutoff.</p>
+      <p>If everyone overstates their hours by the same amount, the model’s intercept absorbs the shift. But what if people above the cutoff overstate their hours more than people below it?</p>
+      <p>We found that a gap of about <strong>7.7 hours per week</strong> would erase the association. That gives us a concrete question to check against time diaries.</p>
+    </div>
+    <div class="wm-demo">
+      <label for="gap">Extra hours reported by the higher income group</label>
+      <div class="wm-reading"><output id="gap-value" for="gap">4.0</output> hours / week</div>
+      <div class="wm-control">
+        <input id="gap" type="range" min="0" max="12" step="0.1" value="4" aria-describedby="gap-note">
+        <div class="wm-ticks" aria-hidden="true"><span>0</span><span>7.7 · zero</span><span>12</span></div>
+      </div>
+      <div class="wm-presets" aria-label="Example reporting gaps">
+        <button type="button" data-gap="0">Equal bias</button>
+        <button type="button" data-gap="7.7">At the threshold</button>
+        <button type="button" data-gap="10">Beyond it</button>
+      </div>
+      <p class="wm-state" role="status" id="sign">Positive association</p>
+      <p id="gap-note">This illustration uses the rounded threshold. The slider changes a hypothetical reporting gap and shows the sign after correction. It does not estimate actual reporting errors.</p>
+      <noscript><p>Below 7.7 hours the sign stays positive. Beyond that threshold it turns negative. Enable JavaScript to move the slider.</p></noscript>
+    </div>
+  </section>
+  <section class="wm-section">
+    <div>
+      <p class="wm-label">03 &nbsp; / &nbsp; Approach</p>
+      <h2>Finding the smallest correction</h2>
+      <p>Adding random noise could show that a result was fragile, but it could also miss the smallest change that breaks it. I worked on calculating that boundary directly.</p>
+      <p>At the boundary, the coefficient is zero. That means the input drops out of the regression. We fit the remaining inputs once and use the residuals to find the smallest correction that brings the coefficient to zero.</p>
+      <details>
+        <summary>See the calculation</summary>
+        <p>For equal weights, let <i>x</i> be the audited input and <i>g</i> the reduced model’s predicted probabilities minus the binary outcomes. To reach zero, the corrected input must satisfy <i>g</i> · (<i>x</i> + <i>δ</i>) = 0.</p>
+        <p class="wm-formula">δ* = − (g · x) g / (g · g)</p>
+        <p>This is the shortest unrestricted correction when <i>g</i> is nonzero. Its root mean square size is the radius. To allow only group shifts we restrict corrections to a constant per outcome group. For a shared scale we require a single nondecreasing function of the original input.</p>
+      </details>
+    </div>
+    <div class="wm-method">
+      <h3>Two ways a measurement can change</h3>
+      <p><strong>Different shifts by outcome.</strong> Each outcome group gets its own constant correction, as in the work hours example. This can change the ordering of people across groups.</p>
+      <p><strong>One shared scale.</strong> Everyone gets the same recalibration. Two measurements can become equal, but a larger value cannot become the smaller one.</p>
+      <p>For both comparisons we held outcomes and other inputs fixed. We limited the root mean square correction to less than 0.2 standard deviations of the original input.</p>
+    </div>
+  </section>
+  <section class="wm-section">
+    <div>
+      <p class="wm-label">04 &nbsp; / &nbsp; Validation</p>
+      <h2>Checking both sides of the boundary</h2>
+      <p>We refit the logistic models with 99% and 101% of each calculated correction to check that the original sign held just before the boundary and reversed just beyond it.</p>
+      <p>In separate simulations across four coefficients, we compared the formula’s sign prediction with the coefficient from a full refit.</p>
+    </div>
+    <div class="wm-verdict">
+      <strong>352,040</strong>
+      <h3>simulation refits, zero sign mismatches</h3>
+      <p>This checks whether the formula recovers the sign of the fitted coefficient. Predicting an individual’s income would require a separate evaluation.</p>
+    </div>
+  </section>
+  <section class="wm-end">
+    <p class="wm-label">What I’d check next</p>
+    <h2>Compare reporting errors across groups.</h2>
+    <p>For the income analysis, I’d compare reported hours with time diaries separately above and below the cutoff. A single average could hide the difference that matters for the coefficient.</p>
+    <p class="wm-source"><strong>Study notes.</strong> We audited 99 coefficients across 15 public analyses using ridge logistic regression. The chart shows the 39 with a penalized |z| above 1.96, a descriptive filter. The income example uses the 2018 American Community Survey, following <a href="https://arxiv.org/abs/2108.04884">Ding et al. (2021)</a>.</p>
+  </section>
+  <nav class="project-next" aria-label="Project navigation"><a href="../../#work">← All projects</a><a href="../$next_id/">$next_name ↗</a></nav>
+</article>
+<script>
+(() => {
+  const gap = document.getElementById('gap');
+  const sign = document.getElementById('sign');
+  const buttons = document.querySelectorAll('.wm-presets button');
+  function showGap() {
+    const hours = gap.valueAsNumber;
+    const text = hours.toFixed(1);
+    document.getElementById('gap-value').value = text;
+    sign.textContent = hours < 7.7 ? 'Positive association' :
+      hours > 7.7 ? 'Negative association' : 'At the boundary · coefficient ≈ 0';
+    gap.setAttribute('aria-valuetext', text + ' hours per week');
+    buttons.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.gap) === hours));
+  }
+  buttons.forEach(button => button.addEventListener('click', () => {
+    gap.value = button.dataset.gap;
+    showGap();
+  }));
+  gap.addEventListener('input', showGap);
+  showGap();
+})();
+</script>

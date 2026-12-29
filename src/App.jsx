@@ -14,6 +14,10 @@ function routeFromLocation() {
   if (Object.hasOwn(routes, hash)) return hash;
   if (hash.startsWith('project/')) {
     const id = hash.slice('project/'.length);
+    if (id === 'wmsv') {
+      window.location.replace('projects/wmsv/');
+      return 'work';
+    }
     if (data.projects.some((project) => project.id === id)) return hash;
   }
   return 'top';
@@ -31,7 +35,7 @@ function Home({ navigate }) {
   return <section className="home-simple wrap" data-page="top" aria-labelledby="intro-title">
     <p className="eyebrow">{profile.discipline}</p>
     <div className="home-profile"><div><h1 id="intro-title">{profile.name}</h1><p className="home-motto">{profile.bio[0]}</p><p className="home-intro">{profile.intro}</p><div className="home-links"><a href="#work" onClick={e => navigate(e, 'work')}>Projects <Arrow /></a><a href="#research" onClick={e => navigate(e, 'research')}>Research <Arrow /></a><a href={`mailto:${profile.email}`}>Get in touch <Arrow /></a></div></div><img className="home-avatar" src="assets/avatar_sketch_under_1mb.jpg" alt="Pencil sketch portrait of Kshitiz Neupane" width="1254" height="1254" /></div>
-    <div className="home-current"><p className="eyebrow">Currently working on</p><p>agriculture-ai · WMSV · solver-verifier-research</p><a className="text-link" href="#now" onClick={e => navigate(e, 'now')}>A little about each <Arrow /></a></div>
+    <div className="home-current"><p className="eyebrow">Currently working on</p><p>agriculture-ai · <a href="projects/wmsv/">WMSV <Arrow /></a> · solver-verifier-research</p><a className="text-link" href="#now" onClick={e => navigate(e, 'now')}>A little about each <Arrow /></a></div>
   </section>;
 }
 
@@ -53,7 +57,7 @@ function ProjectDetail({ project }) {
     <figure className="project-page-lead"><a href={project.image} target="_blank" rel="noreferrer"><img src={project.image} alt={project.image_alt} width="1400" height="900" /></a><figcaption>{project.caption}</figcaption></figure>
     <div className="project-page-content"><section aria-labelledby="about-project"><p className="eyebrow">About the project</p><h2 id="about-project">What it is</h2>{project.details.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section><aside><p className="eyebrow">What it includes</p><ul>{project.highlights.map(item => <li key={item}>{item}</li>)}</ul><p className="eyebrow tools-label">Tools</p><ul className="tags" aria-label="Technologies">{project.stack.map(tag => <li key={tag}>{tag}</li>)}</ul>{project.result && <p className="detail-result">{project.result}</p>}</aside></div>
     {visuals.length > 1 && <section className="project-page-gallery" aria-labelledby="gallery-title"><div className="gallery-heading"><p className="eyebrow">Project visuals</p><h2 id="gallery-title">Results and interface</h2><p>Open any image to see it at full size.</p></div><div className="detail-gallery">{visuals.map((visual, index) => <figure key={visual.image} className={index === 0 ? 'wide' : ''}><a href={visual.image} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${visual.caption}`}><img src={visual.image} alt={visual.alt} loading={index === 0 ? 'eager' : 'lazy'} width="1000" height="650" /></a><figcaption>{visual.caption}</figcaption></figure>)}</div></section>}
-    <nav className="project-next" aria-label="Project navigation"><span>Next project</span><a href={`#project/${nextProject.id}`}>{nextProject.name} <Arrow /></a></nav>
+    <nav className="project-next" aria-label="Project navigation"><span>Next project</span><a href={`projects/${nextProject.id}/`}>{nextProject.name} <Arrow /></a></nav>
   </article>;
 }
 
@@ -85,7 +89,7 @@ function Research() {
   return <section className="research-section wrap" data-page="research" aria-labelledby="research-title">
     <div className="research-heading"><p className="eyebrow">Research</p><h1 className="page-title" id="research-title">What I’m studying</h1></div>
     <div className="research-entries"><article className="research-entry"><p className="eyebrow">{paper.status}</p><h2>{paper.title}</h2><p className="paper-subtitle">{paper.subtitle}</p><p className="paper-authors">{paper.authors}</p><p>{paper.description}</p><div className="paper-links"><a href={paper.url}>Read the paper <Arrow /></a><a href={paper.scholar_url}>Google Scholar <Arrow /></a></div></article>
-    <article className="research-entry"><p className="eyebrow">{research.current.status}</p><h2>{research.current.title}</h2><p>{research.current.description}</p></article>
+    <article className="research-entry"><p className="eyebrow">{research.current.status}</p><h2>{research.current.title}</h2><p>{research.current.description}</p><div className="paper-links"><a href={`projects/${research.current.projectId}/`}>Explore the study <Arrow /></a></div></article>
     <div className="research-interest"><p className="eyebrow">Also interested in</p><h2>{research.title}</h2><p>{research.description}</p></div></div>
   </section>;
 }
@@ -97,7 +101,7 @@ function Now() {
       <div className="wrap now-layout">
         <div><p className="eyebrow light">In progress</p><h1 className="page-title" id="now-title">Ongoing projects</h1><p className="updated">Updated <time dateTime={data.updated}>{updated}</time></p></div>
         <div className="now-items">{data.now.map((item) => (
-          <article className="now-item" key={item.title}><p className="status">{item.label}</p><h2>{item.url ? <a href={item.url}>{item.title} <Arrow /></a> : item.title}</h2><p>{item.description}</p></article>
+          <article className="now-item" key={item.title}><p className="status">{item.label}</p><h2>{item.projectId || item.url ? <a href={item.projectId ? `projects/${item.projectId}/` : item.url}>{item.title} <Arrow /></a> : item.title}</h2><p>{item.description}</p></article>
         ))}</div>
       </div>
     </section>
