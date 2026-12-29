@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "profile": {
     "name": "Kshitiz Neupane",
     "initials": "KN",
@@ -11,92 +11,136 @@
     "linkedin": "https://www.linkedin.com/in/kshitiz-neupane-930571216",
     "discipline": "Machine Learning & Data Science",
     "tagline": "Carpe Diem",
-    "intro": "I study Computer Science and Mathematics at the University of Southern Mississippi. My work focuses on machine learning and data science.",
+    "intro": "I study how a shift in the data or a single word in a prompt can change a model’s prediction.",
     "bio": [
-      "Carpe Diem"
+      "I’m a research assistant at the University of Southern Mississippi, majoring in computer science and mathematics."
     ],
-    "about": "I am a student passionate about machine learning and artificial intelligence, with a particular interest in understanding and improving these fields through their mathematical foundations. I enjoy learning concepts from the ground up—digging into where ideas come from, why they work, and how they can be developed further through research. My goal is not only to use existing AI systems, but to contribute to the theory and methods behind them. Outside academics and research, I enjoy playing music, especially piano, and staying active through sports, particularly badminton. I see myself as a curious learner who enjoys exploring ideas deeply, building new things, and continuously challenging my understanding."
+    "about": "I like to start with a prediction that seems reasonable and ask what would change it. In one project, that meant tracing a language model’s output back to individual tokens. In another, it meant working out how many hours someone would have to misreport to reverse a regression result.",
+    "personal": "I also play piano and help organize tournaments as secretary of the USM Badminton Club."
   },
   "resumes": [
-    { "label": "General", "description": "A broad overview of my work", "file": "assets/Kshitiz_Neupane_General.pdf" },
-    { "label": "Data & ML", "description": "Data science and machine learning", "file": "assets/Kshitiz_Neupane_Data_ML.pdf" },
-    { "label": "ML Research", "description": "Research and mathematical foundations", "file": "assets/Kshitiz_Neupane_ML_Research.pdf" },
-    { "label": "Software Engineering", "description": "Software projects and engineering", "file": "assets/Kshitiz_Neupane_Software_Engineering.pdf" },
-    { "label": "Academic", "description": "Coursework and academic experience", "file": "assets/Kshitiz_Neupane_RESUME.pdf" }
+    {
+      "label": "ML Research",
+      "description": "Interpretability and model evaluation",
+      "file": "assets/Kshitiz_Neupane_ML_Research.pdf",
+      "variant": "research"
+    },
+    {
+      "label": "Data Science & ML",
+      "description": "Statistics and predictive modeling",
+      "file": "assets/Kshitiz_Neupane_Data_ML.pdf",
+      "variant": "data"
+    },
+    {
+      "label": "General",
+      "description": "A broad overview of my work",
+      "file": "assets/Kshitiz_Neupane_General.pdf",
+      "variant": "general"
+    },
+    {
+      "label": "Software Engineering",
+      "description": "Software projects and engineering",
+      "file": "assets/Kshitiz_Neupane_Software_Engineering.pdf",
+      "variant": "software"
+    },
+    {
+      "label": "Academic",
+      "description": "Research, teaching and coursework",
+      "file": "assets/Kshitiz_Neupane_RESUME.pdf",
+      "variant": "academic"
+    }
   ],
   "education": {
     "institution": "University of Southern Mississippi",
     "degree": "B.S. in Computer Science and Mathematics",
     "graduation": "Expected May 2028",
-    "gpa": "4.0 / 4.0",
+    "gpa": "3.989 / 4.000",
     "location": "Hattiesburg, MS",
-    "coursework": "Data Structures, Linear Algebra, Probability & Statistics, Differential Equations"
+    "coursework": "Probability and Statistics, Linear Algebra, Differential Equations, Discrete Mathematics, Data Structures, Operating Systems"
   },
   "research": {
-    "title": "Mechanistic interpretability",
-    "description": "I’m interested in how models reach their answers and when those answers can be trusted.",
-    "topics": [
-      {
-        "title": "Representations & circuits",
-        "description": "How useful features are represented and combined inside a model."
-      },
-      {
-        "title": "Causal understanding",
-        "description": "What interventions on internal components can reveal about a model's decisions."
-      },
-      {
-        "title": "Reliability & failure",
-        "description": "How internal behavior relates to generalization and failures under distribution shift."
-      }
-    ],
+    "title": "Model reliability and interpretability",
+    "description": "When can we spot a failing model without labels? How much measurement error would it take to reverse a finding?",
     "publication": {
       "title": "Filter-then-Verify",
       "subtitle": "A Multiphase GNN and ModernBERT Framework for Social Engineering Detection in Email Networks",
       "authors": "Barsat Khadka, Prasant Koirala, Kshitiz Neupane, and Nick Rahimi",
       "status": "Preprint · 2026",
-      "description": "We study how to spot social engineering attacks in email. Our approach first looks for unusual communication patterns, then checks the message content to help reduce false alarms.",
+      "description": "We used a graph neural network to flag unusual email exchanges, then checked the text with ModernBERT. On Enron email augmented with simulated attacks, the graph filter reached 86% recall. Precision exceeded 92% after verification.",
       "url": "https://arxiv.org/abs/2605.17201",
-      "scholar_url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=R7nDGkQAAAAJ&citation_for_view=R7nDGkQAAAAJ:u-x6o8ySG0sC"
+      "scholar_url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=R7nDGkQAAAAJ&citation_for_view=R7nDGkQAAAAJ:u-x6o8ySG0sC",
+      "summary": "On Enron email with simulated attacks, our graph filter reached 86% recall. A second pass with ModernBERT brought precision above 92%.",
+      "label": "Preprint"
     },
     "current": {
       "title": "WMSV",
       "projectId": "wmsv",
       "status": "Ongoing research",
-      "description": "I’m studying how errors in recorded data can change a regression’s conclusion. The aim is to understand how much a measurement would need to change before a relationship switches direction."
+      "description": "We audited 99 coefficients across 15 logistic regression analyses. For the same 39 selected coefficients, measurement corrections below 0.2 standard deviations could flip 32 signs with separate shifts by outcome, but only two with one shared, order-preserving scale.",
+      "summary": "Under the same error limit, group-specific shifts could reverse 32 of 39 regression signs. A shared recalibration could reverse only two.",
+      "label": "Statistical learning"
+    },
+    "lens": {
+      "title": "Jacobian Scopes",
+      "label": "TransformerLens",
+      "status": "Open-source notebook",
+      "url": "https://github.com/kshitiz-tech/TransformerLens/blob/df9d702a67598d8c0eb7ddbfe50a4312aeef605f/demos/Jacobian_Scopes_Demo.ipynb",
+      "pr": "https://github.com/TransformerLensOrg/TransformerLens/pull/2154",
+      "summary": "I used vector–Jacobian products to match the full token attribution scores in 3 backward passes instead of 64 on TinyStories-1M.",
+      "description": "How sensitive is the next prediction to each word in a prompt? I wrote a TransformerLens tutorial that uses PyTorch hooks and vector–Jacobian products to calculate Semantic, Temperature and Fisher scores. On TinyStories-1M, three backward passes matched the per-token scores from a 64-pass full Jacobian.",
+      "note": "The counts refer to backward passes for this model and prompt."
+    },
+    "drift": {
+      "title": "ShiftGuard",
+      "label": "ML reliability",
+      "status": "Reproducible benchmark",
+      "projectId": "shiftguard",
+      "summary": "I tested eight ways to flag a failing classifier without labels. Across 12,000 evaluations, maximum marginal Wasserstein distance led at 0.799 ROC-AUC.",
+      "description": "A drift alert is useful only if the change matters. I tested eight ways to measure drift against drops in balanced accuracy. Maximum marginal Wasserstein distance ranked first overall, but the population stability index ranked first on two of the three datasets."
     }
   },
   "now": [
     {
       "title": "agriculture-ai",
       "label": "Research Assistant · In development",
-      "description": "An ongoing research project using drone images to look for signs of crop stress. I’m preparing the imagery and building a foundation for later computer-vision models.",
+      "description": "I’m preparing drone images of ramie plants to study crop stress. My first step is to check whether changes between flights reflect the plants themselves or the way the images were taken.",
       "url": ""
     },
     {
       "title": "WMSV",
       "label": "Ongoing research",
-      "description": "I’m studying how errors in recorded data can change a regression’s conclusion. The aim is to understand how much a measurement would need to change before a relationship switches direction.",
+      "description": "In the income study, a reporting gap of 7.7 hours a week could erase the observed association. I want to compare reported hours with time diaries to see how plausible that gap is.",
       "projectId": "wmsv",
       "url": ""
     },
     {
       "title": "solver-verifier-research",
       "label": "Ongoing research",
-      "description": "I’m studying how AI models respond to feedback on math problems, especially when the feedback is wrong. The question is whether a model can correct a mistake without giving up a correct answer.",
+      "description": "I’m testing how a language model revises a math answer after receiving feedback. I’m especially interested in when bad advice persuades it to abandon a correct solution.",
       "url": ""
     }
   ],
   "experience": [
     {
-      "role": "Research Assistant — ML, NLP & Cybersecurity",
+      "role": "Research Assistant",
       "organization": "University of Southern Mississippi",
       "location": "Hattiesburg, MS",
       "dates": "Aug. 2024 – Present",
-      "summary": "Machine learning research across NLP, graph learning, and anomaly detection, alongside agriculture-ai, an early computer-vision project preparing drone imagery for future crop-stress models.",
+      "summary": "I study how graph structure and language can reveal unusual email traffic. I also work with drone imagery for crop monitoring.",
       "bullets": [
-        "Developed a two-stage email-analysis pipeline combining graph-neural-network anomaly detection with ModernBERT content verification; reported 86% filtering recall and over 92% precision after verification.",
-        "Automated data preparation, tokenization, GPU-aware training, and evaluation with PyTorch/PyG, Transformers, and scikit-learn; documented baseline comparisons, diagnostic visualizations, and failure modes.",
-        "Building agriculture-ai, an early computer-vision project that prepares drone imagery to support future crop-stress models."
+        "Coauthored Filter-then-Verify, a preprint combining graph neural networks and ModernBERT to detect social engineering in email. The graph filter reached 86% recall on Enron email with simulated attacks. Precision exceeded 92% after verification.",
+        "Built preprocessing, training and evaluation pipelines using PyTorch Geometric, Transformers and scikit-learn. Compared baselines and investigated errors."
+      ]
+    },
+    {
+      "role": "AI Innovation Hub Intern",
+      "organization": "Mississippi Department of Information Technology Services",
+      "location": "Mississippi",
+      "dates": "Aug. 2026 – Dec. 2026",
+      "summary": "I worked on TruStory, a prototype for reviewing witness interviews. Reviewers could trace each flagged claim to the original transcript and recording.",
+      "bullets": [
+        "Built a two-stage review workflow for the TruStory prototype using Amazon Bedrock. Nova extracted claims from interview transcripts and Claude checked the supporting text.",
+        "Recovered 27 failed reviews in three batched retries. Linked findings to transcript passages and playback timestamps in React."
       ]
     },
     {
@@ -104,9 +148,9 @@
       "organization": "Butwal Technologies",
       "location": "Butwal, Nepal",
       "dates": "Feb. 2024 – Aug. 2024",
-      "summary": "API testing, test automation, and technical documentation.",
+      "summary": "I wrote automated tests for web applications and APIs and documented reproducible defects for the engineering team.",
       "bullets": [
-        "Created test scripts and technical reports for API and automation work; collaborated in agile development and maintained documentation to make testing repeatable."
+        "Automated web and REST API tests with Python, TypeScript and Playwright, reducing manual testing by 40%."
       ]
     }
   ],
@@ -114,9 +158,9 @@
     {
       "id": "shiftguard",
       "name": "ShiftGuard",
-      "category": "Machine learning · Model reliability",
-      "description": "I built ShiftGuard to explore whether changes in incoming data can warn us that a model is becoming less reliable. It compares several ways of measuring those changes.",
-      "result": "12,000 model-window evaluations · 3 datasets · 5 classifiers",
+      "category": "Model reliability",
+      "description": "I used changes in the inputs to flag a drop of at least five percentage points in balanced accuracy. I kept the labels aside until it was time to score the alerts.",
+      "result": "Maximum marginal Wasserstein distance led overall at 0.799 ROC-AUC (95% CI 0.760–0.832).",
       "stack": [
         "Python",
         "pandas",
@@ -130,22 +174,21 @@
       "resume_title": "ShiftGuard — Model Failure Under Distribution Shift",
       "resume_stack": "Python, SciPy, scikit-learn",
       "bullets": [
-        "Built a reproducible benchmark spanning 3 datasets, 5 classifiers, and 5 seeds, producing 12,000 model-window evaluations to compare Wasserstein, KL, PSI, and MMD as label-free failure signals.",
-        "Measured an overall failure ROC-AUC of 0.799 for maximum marginal Wasserstein (95% CI: 0.760–0.832); used validation-only calibration and documented variation across datasets and shift types."
+        "Compared eight drift measures across 12,000 model evaluations on three datasets. Maximum marginal Wasserstein distance had the highest overall ROC-AUC for detecting failures at 0.799 (95% CI 0.760–0.832)."
       ],
       "group": "ML reliability",
       "image": "assets/projects/shiftguard.png",
       "image_alt": "Failure detection ROC curves from the full ShiftGuard experiment.",
       "caption": "Failure detection ROC curves from the full ShiftGuard experiment.",
-      "question": "Can distribution shift warn us before a classifier fails?",
+      "question": "Can we spot a failing classifier before labels arrive?",
       "details": [
-        "ShiftGuard studies a practical problem: a model can look healthy when it is deployed even while the data it receives is changing. I built a repeatable experiment to test whether those changes can act as an early warning.",
-        "The project compares several distance measures across different datasets, classifiers, and types of shift. It also looks at false alarms and warning time, because a signal is only useful when it gives a clear and timely warning."
+        "I evaluated five classifier families on three datasets, varying the data distribution over 400 sequences. Each time the data changed, I compared the drift score with the loss in balanced accuracy. Of 12,000 model evaluations, 3,429 crossed the failure threshold.",
+        "Raw KL divergence was infinite in all 2,400 distinct input windows. Some observations landed in bins with no reference samples. Smoothing made the scores finite, so I could include that version in the comparison."
       ],
       "highlights": [
-        "Compares Wasserstein distance, KL divergence, PSI, and MMD",
-        "Tests controlled and time-based changes in data",
-        "Measures warning quality as well as model performance"
+        "Five random seeds per configuration",
+        "Covariate, class-prior, support and temporal shifts",
+        "95% confidence intervals from 1,000 bootstrap resamples of entire sequences"
       ],
       "gallery": [
         {
@@ -173,19 +216,19 @@
     {
       "id": "wmsv",
       "name": "WMSV",
-      "category": "Statistical learning · Research",
+      "category": "Statistics · Measurement error",
       "group": "Statistical learning",
       "featured": true,
-      "resume": false,
+      "resume": true,
       "url": "",
       "question": "How much measurement error can reverse a regression result?",
-      "description": "I studied how errors in a single input can change the sign of a logistic regression coefficient. Across 15 public analyses, the pattern of errors mattered as much as their size.",
+      "description": "A regression coefficient can change sign if the original measurements are off. I worked out the smallest correction that could reverse it, then checked the boundary by refitting the model.",
       "stack": [
         "Logistic regression",
         "Sensitivity analysis",
         "Simulation"
       ],
-      "result": "With the same limit on measurement error, group shifts could reverse 32 of 39 signs. A shared recalibration could reverse only two.",
+      "result": "Corrections below 0.2 SD could reverse 32 of 39 signs under separate outcome shifts and two under a shared recalibration.",
       "image": "assets/projects/wmsv.png",
       "image_alt": "Two rows of 39 marks. Group shifts could reverse 32 coefficients and a shared order-preserving recalibration could reverse two.",
       "caption": "Counts of possible sign reversals below 0.2 standard deviations of root mean square error.",
@@ -197,19 +240,24 @@
       "details": [
         "I wanted to know how far an input would need to move to erase a relationship. At a coefficient of zero, the input drops out of the model. We used that fact to solve for the smallest correction directly.",
         "We checked the result by refitting on both sides of the predicted threshold."
+      ],
+      "resume_title": "WMSV — Measurement error in logistic regression",
+      "resume_stack": "Sensitivity analysis, statistical computing",
+      "bullets": [
+        "Audited 99 coefficients across 15 public analyses. Checked predicted coefficient signs against 352,040 simulation refits with no sign mismatches."
       ]
     },
     {
       "id": "f1",
       "name": "F1 Race Analysis",
       "category": "Data science · Predictive modeling",
-      "description": "I use historical Formula 1 data to explore pit stops and predict race outcomes. The prediction models use information available before a race, such as qualifying and recent form.",
-      "result": "Holdout podium ROC-AUC: 0.943 · Finish-position MAE: 3.554",
+      "description": "I predicted podium finishes from qualifying, grid position and recent form. I kept pit stops in a separate analysis so race-day information could never leak into the predictions.",
+      "result": "On held-out data, the podium model scored 0.943 ROC-AUC. The finishing position model missed by 3.55 places on average.",
       "stack": [
         "Python",
         "pandas",
         "scikit-learn",
-        "StatsModels"
+        "statsmodels"
       ],
       "url": "https://github.com/kshitiz-tech/F1_data_analysis",
       "featured": true,
@@ -225,8 +273,8 @@
       "caption": "Yearly average pit-stop duration by team, exported from the F1 analysis notebook.",
       "question": "What can we learn about race outcomes before the lights go out?",
       "details": [
-        "This project uses historical Formula 1 data to study race performance from two angles. One part looks at pit-stop patterns and team differences. The other builds models that estimate finishing position and podium chances before a race starts.",
-        "I kept pre-race prediction separate from the pit-stop analysis so information from the race itself does not leak into the predictions. The work includes reusable data preparation and model pipelines."
+        "To simulate a prediction made before the race, I built features from qualifying, starting position and recent results. I evaluated podium classification and finish-position regression separately on held-out data.",
+        "Pit stops offer a good example of leakage. They can help explain a finishing order once the race is over, but a pre-race model cannot know how long a stop will take. I analyzed stop duration separately by team and season."
       ],
       "highlights": [
         "Explores pit-stop performance across teams and seasons",
@@ -259,8 +307,8 @@
     {
       "id": "bayesian",
       "name": "Bayesian Linear Regression",
-      "category": "Statistical learning",
-      "description": "A hands-on study of Bayesian regression using housing data. I look at both the predicted prices and the uncertainty around them.",
+      "category": "Data science · Bayesian inference",
+      "description": "I fit a Bayesian model to California housing prices, then compared its prediction intervals with the errors it made.",
       "stack": [
         "Python",
         "NumPy",
@@ -273,11 +321,11 @@
       "image": "assets/projects/bayesian.png",
       "image_alt": "Posterior predictive means and ±2σ bands from the California Housing notebook.",
       "caption": "Posterior predictive means and ±2σ bands from the California Housing notebook.",
-      "question": "A prediction is only part of the answer. How uncertain is it?",
+      "question": "How much uncertainty belongs around a house price estimate?",
       "result": "Closed-form posterior · Predictive uncertainty · Residual diagnostics",
       "details": [
-        "I built this project to understand linear regression as a probability model rather than only a line-fitting method. It starts with a Gaussian likelihood and prior, then works through MAP estimation and the full posterior using the California Housing dataset.",
-        "The notebook studies how prior choices affect coefficients and how uncertainty in those coefficients becomes uncertainty in a prediction. Residual plots are used to see where the simple model still falls short."
+        "I started with a Gaussian prior and likelihood, then derived and implemented the posterior in NumPy. I compared the maximum a posteriori estimate with predictions that account for uncertainty in the coefficients.",
+        "I plotted residuals against the fitted values to see where the model systematically missed. Changing the prior let me see which estimates depended most on the assumptions I made."
       ],
       "highlights": [
         "Implements MAP estimation directly with NumPy",
@@ -311,7 +359,7 @@
       "id": "pca",
       "name": "PCA from Scratch",
       "category": "Mathematical foundations",
-      "description": "I built PCA from the underlying linear algebra to understand how it compresses handwritten digit images. I explore what information stays and what gets lost.",
+      "description": "I implemented principal component analysis in NumPy and reconstructed MNIST digits with progressively fewer components to see which strokes survived.",
       "stack": [
         "Python",
         "NumPy",
@@ -357,7 +405,7 @@
       "id": "workforge",
       "name": "WorkForge AI / ProjectOps Studio",
       "category": "Software · Applied AI",
-      "description": "An AI project workspace for keeping files, team updates, and deliverables together. It helps teams review submitted work, see what needs attention, and plan what to do next.",
+      "description": "I built a workspace where a team can review deliverables against its project files and previous decisions.",
       "result": "Dashboard · Project files · Deliverable review · AI memory",
       "stack": [
         "React",
@@ -366,7 +414,7 @@
       ],
       "url": "",
       "featured": false,
-      "resume": true,
+      "resume": false,
       "resume_title": "WorkForge AI / ProjectOps Studio — AI Project Operations",
       "resume_stack": "React, FastAPI, Python",
       "bullets": [
@@ -377,7 +425,7 @@
       "image": "assets/projects/workforge-review.png",
       "image_alt": "ProjectOps Studio deliverable review showing an AI summary, feedback, and approval options.",
       "caption": "ProjectOps Studio: AI-assisted deliverable review.",
-      "question": "One place for project work, team context, and AI-assisted reviews.",
+      "question": "How can a reviewer see the context behind a deliverable?",
       "details": [
         "WorkForge AI, presented in the interface as ProjectOps Studio, brings project work into one workspace. Teams can see members, communication, files, progress, and deliverables without moving between separate tools.",
         "The AI features use the project’s existing context to summarize progress, review deliverables, point out gaps, and suggest next steps. AI memory keeps useful project history available so recommendations can reflect earlier work."
@@ -419,7 +467,7 @@
       ],
       "url": "https://github.com/kshitiz-tech/ManageYourHome",
       "featured": false,
-      "resume": true,
+      "resume": false,
       "resume_title": "ManageYourHome — Household Expense Sharing",
       "resume_stack": "React, TypeScript, Django REST, JWT",
       "bullets": [
@@ -429,7 +477,7 @@
       "image": "assets/projects/manageyourhome.png",
       "image_alt": "Local application screenshot of the shared expense list.",
       "caption": "Local application screenshot of the shared expense list.",
-      "question": "Making shared household expenses easier to understand.",
+      "question": "Who owes what after a shared shopping trip?",
       "details": [
         "ManageYourHome helps people record purchases made for a household and divide the cost among the people who share them. Each list keeps the items, tax, payer, and individual shares together.",
         "The application has a React and TypeScript interface backed by a Django REST API. It includes authentication, editable lists, per-person totals, and a details view for reviewing spending across several lists."
@@ -465,7 +513,7 @@
     {
       "id": "money-manager",
       "name": "Money Manager",
-      "category": "Application development",
+      "category": "Software · Personal finance",
       "description": "A budgeting app for recording income and expenses, setting monthly budgets, and seeing where money goes.",
       "stack": [
         "Python",
@@ -480,7 +528,7 @@
       "image": "assets/projects/money-manager.svg",
       "image_alt": "Architecture diagram based on the local Kivy and SQLite implementation.",
       "caption": "Architecture diagram based on the local Kivy and SQLite implementation.",
-      "question": "Connecting everyday transactions to a clearer budget.",
+      "question": "Where did the monthly budget go?",
       "details": [
         "Money Manager is a personal budgeting application for recording income and expenses, setting a monthly budget, and reviewing spending over time.",
         "The application uses Kivy for its interface and SQLite for local storage. It can also run through Docker with a browser-based display, which makes the desktop application easier to try on another computer."
@@ -489,21 +537,22 @@
         "Records income and expense transactions",
         "Tracks monthly budgets and spending summaries",
         "Stores data locally with SQLite"
-      ]
+      ],
+      "result": "Monthly budgets, category totals and a local SQLite transaction history."
     }
   ],
   "skills": [
     {
-      "label": "Languages",
-      "items": "Python, TypeScript, JavaScript, SQL, C++"
+      "label": "Machine learning",
+      "items": "PyTorch, PyTorch Geometric, TransformerLens, Hugging Face Transformers, scikit-learn"
     },
     {
-      "label": "ML & Data",
-      "items": "PyTorch/PyG, Transformers, scikit-learn, pandas, NumPy, SciPy, NLP, Bayesian inference"
+      "label": "Data science",
+      "items": "Python, SQL, pandas, NumPy, SciPy, statsmodels, PostgreSQL"
     },
     {
-      "label": "Software & Tools",
-      "items": "React, Django/DRF, FastAPI, REST APIs, Git, Linux, Docker, GitHub Actions, SQLite, PostgreSQL"
+      "label": "Engineering",
+      "items": "TypeScript, React, FastAPI, Django REST Framework, Docker, GitHub Actions, Linux"
     }
   ]
 }

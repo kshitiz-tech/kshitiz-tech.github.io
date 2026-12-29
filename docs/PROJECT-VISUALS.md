@@ -1,6 +1,6 @@
-# Project visual provenance
+# Project visuals
 
-Updated September 27, 2026. Scientific figures are original saved outputs; no results were simulated or rerun for the portfolio.
+The project figures come from saved experiments, notebooks and application screenshots.
 
 | Asset | Source |
 | --- | --- |
@@ -16,18 +16,18 @@ Updated September 27, 2026. Scientific figures are original saved outputs; no re
 | manageyourhome-login.png, manageyourhome-list.png, manageyourhome-details.png, manageyourhome-spending.png | Supplied local ManageYourHome screenshots from September 27, 2026 |
 | workforge-review.png, workforge-dashboard.png, workforge-files.png, workforge-memory.png | User-provided ProjectOps Studio screenshots from September 27, 2026; main image and three gallery images |
 | money-manager.svg | Portfolio-authored architecture diagram based on the local Final_Deliverable README; not a screenshot |
+| wmsv.png | Original figure from the WMSV portfolio study showing possible reversals for 39 coefficients |
 
-Only explicitly referenced project images are copied to the deployment. Original resumes, unrelated screenshots, local filesystem paths, and source notes are excluded. Public repository availability was checked through the authenticated GitHub API. The user subsequently requested brief public-facing descriptions of three private ongoing projects; their source code, results, and private repository links are not included.
+## Homepage and benchmark
 
-## Research and ongoing-work copy
+The four small inline SVGs in `src/App.jsx` are visual cues beside the written findings. The first shows the six highest pooled ShiftGuard estimates and their bootstrap intervals. The second counts the WMSV results under two correction patterns. The other two illustrate the backward-pass comparison and an email graph.
 
-The Filter-then-Verify summary is based on https://arxiv.org/abs/2605.17201, which lists Kshitiz Neupane as a coauthor. The supplied Scholar URL could not be read, so the preprint is the verified source; both links are displayed. It is labeled a preprint, not an accepted publication.
+The [ShiftGuard results](https://github.com/kshitiz-tech/ShiftGuard/blob/main/results/full/aggregate_summary.csv) supply the estimates. The chart includes the pooled benchmark and all three datasets. A raw KL divergence score was infinite in every input window and is explained in the text. Seven methods have finite scores.
 
-Ongoing descriptions were checked against the authenticated GitHub sources on September 27, 2026:
-- `WMSV/README.md`: current measurement-error sensitivity research; draft in development.
-- `ai-agriculture-education-platform/apps/agriculture/ml/README.md`: early drone-image and crop-stress baseline; not a trained disease diagnosis model. Displayed as agriculture-ai at the user's request.
-- `Verifier-Robustness-Math/README.md`: responses to reliable and unreliable mathematical feedback. Displayed as solver-verifier-research at the user's request.
+To refresh the numbers from an exported run, use the following command, then check the findings in the project text and PDFs against the updated data.
 
-Only short conceptual summaries are included. No unpublished numerical results, formulas, experimental protocols, or submission plans are exposed.
+```sh
+python3 scripts/shiftguard.py path/to/results/full/aggregate_summary.csv
+```
 
-The WorkForge AI / ProjectOps Studio description was revised from the user-provided ProjectOps overview and checked against the local AI-Red-Team frontend and backend. The supplied repository is private, so there is no public repository link.
+The [TransformerLens notebook](https://github.com/TransformerLensOrg/TransformerLens/pull/2154) compares backward-pass counts for one TinyStories example. The [Filter-then-Verify preprint](https://arxiv.org/abs/2605.17201) reports recall and precision at different stages. WMSV has a dedicated article and its original PDF. Ongoing work without a public artifact is described only at a high level.

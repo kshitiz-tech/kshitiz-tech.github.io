@@ -1,92 +1,50 @@
-# Kshitiz Neupane — Portfolio
+# Kshitiz Neupane
 
-A React portfolio focused on machine learning and data science, with a piano-inspired navy and ivory design. The homepage places Kshitiz’s introduction and sketch portrait in a dark panel above a decorative keyboard. The other pages use subtle staff lines, key-like filters, and restrained gold accents. Work includes category filters and seven illustrated projects, each with a dedicated page containing an explanation, tools, results, and selected images. Research introduces the coauthored Filter-then-Verify preprint and ongoing WMSV work. Every figure can be opened at full size.
+[Portfolio](https://kshitiz-tech.com/) · [Research](https://kshitiz-tech.com/research/) · [Projects](https://kshitiz-tech.com/work/)
 
-Scientific visuals come from saved local experiment and notebook outputs. Application work uses a local screenshot or a clearly captioned architecture diagram. See `docs/PROJECT-VISUALS.md` for provenance. Public assets are explicitly selected by the build.
+The portfolio opens with four research results, the original pencil portrait and a light piano motif. React generates the HTML at build time. Visitors receive the HTML, one stylesheet and a small interaction script. The site uses system fonts and serves all of its assets locally.
 
-Home, Work, About, Research, and Now are separate accessible hash routes. Browser history, keyboard navigation, and repository-subpath hosting are supported.
+## Local preview
 
-## Edit in one place
+Use Node.js 20 or newer and Python 3.10 or newer.
 
-Edit **`content/profile.json`**. Both the website and résumé use this file.
-
-| What to update | JSON field |
-| --- | --- |
-| Name, email, links, bio, introduction | `profile` |
-| Current projects and research focus | `now` |
-| The displayed last-update date | `updated` (`YYYY-MM-DD`) |
-| Research interests and topics | `research` |
-| School, graduation, GPA, coursework | `education` |
-| Roles, dates, résumé bullets | `experience` |
-| Projects, technologies, links, results | `projects` |
-| Résumé skills | `skills` |
-
-To add a project, copy an existing project object, assign a unique lowercase `id`, and edit its fields. Use `featured: true` for the main work list and `false` for “More explorations.” Use `resume: true` to include it in the PDF, supplying `resume_title`, `resume_stack`, and `bullets`. Set `url` to an empty string when there is no public repository. Array order controls display order. Each project also needs `group`, `question`, `details`, `highlights`, `image`, `image_alt`, and `caption`. Add optional gallery entries with `image`, `alt`, and `caption`; put approved visual assets in `assets/projects/`. JSON requires double quotes and no trailing commas.
-
-For a routine update: edit `now` or `projects`, change `updated`, preview, and commit. Dates are deliberate content dates; the site does not falsely label every automated build as a content update.
-
-## Preview locally
-
-Requires Node.js 20 or newer and Python 3.10 or newer. From the portfolio folder:
-
-```bash
+```sh
 npm ci
+npm run build
 npm run dev
 ```
 
-Open <http://localhost:4173>. After editing content or JSX, run `npm run build:preview` and refresh your browser. If the server is already running, leave it running. The JavaScript bundle uses a content hash and the stylesheet has a versioned URL so a refreshed page loads the matching assets.
+Open [the local site](http://127.0.0.1:4173/). The server exposes only `dist/`. A built copy also works directly from `dist/index.html` with the rest of the folder intact. The source directory’s index file is a shortcut to that build.
 
-The build bundles React locally with esbuild and updates the generated LaTeX source while retaining the existing PDF. Visitors do not depend on a CDN or a separate content fetch. To update the PDF too, install a TeX Live distribution with `pdflatex`, `geometry`, and `hyperref`, then run:
+## Edit the site
 
-```bash
-python3 scripts/build.py --resume
-```
+| What to change | Where to edit |
+| --- | --- |
+| Bio, projects, experience, paper links, menu order and current work | `content/profile.json` |
+| Homepage, research, projects, about page and navigation | `src/App.jsx` |
+| Colors, type, spacing and responsive layouts | `styles.css` |
+| Menu, filters, comparison and offline links | `src/behavior.js` |
+| ShiftGuard scores, limits and dataset names | `content/shiftguard.json` |
+| WMSV article, threshold and example | `templates/wmsv.html` |
+| Public résumé selections and formatting | `content/resumes.json` and `templates/resume.tex` |
+| Page metadata, sitemap, link checks and PDF builds | `scripts/build.py` |
+| React rendering and page template | `scripts/build-web.mjs` and `templates/static.html` |
 
-On Ubuntu/Debian, `sudo apt-get install texlive-latex-recommended` supplies the compiler and required packages. The build checks the résumé layout, content values, URLs, and generated assets. Browser tests verify that page changes remove the previous page from the document. If résumé content outgrows one page, shorten bullets or deselect a project.
+Set the update date in the profile after changing the content. For chart and image provenance, see [Project visuals](docs/PROJECT-VISUALS.md). [Résumé notes](docs/RESUME-NOTES.md) describe how to update the downloadable files.
 
-## Hosting on GitHub Pages
+The canonical routes are `/`, `/research/`, `/work/`, `/about/`, `/now/` and `/projects/<id>/`. The homepage preserves the earlier hash links, including `#project/wmsv`. Relative links also work under a repository subpath. A shared link to a project category uses the `category` query parameter on the archive.
 
-This repository publishes the portfolio with GitHub Actions to `https://kshitiz-tech.github.io/`. The custom domain is `kshitiz-tech.com`; its DNS is managed in Cloudflare. Each push to `main` runs the content tests, builds the site, and deploys the public files in `dist`.
+## Verify and publish
 
-GitHub Pages uses the custom workflow in `.github/workflows/deploy.yml`. To update the portfolio, edit `content/profile.json` or the site source and push to `main`. The workflow installs the locked npm dependencies, runs content checks, builds React, and publishes the resulting files. The header résumé menu offers five PDFs from `assets/`; edit the `resumes` list in `content/profile.json` to change their labels or descriptions. The generated PDF in `assets/Kshitiz-Neupane-Resume.pdf` remains available; regenerate it locally with `python3 scripts/build.py --resume` when résumé content changes.
-
-This follows GitHub's [custom Pages workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [publishing-source setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-## Other static hosts
-
-```bash
-python3 scripts/build.py --resume --output dist
-```
-
-Publish the **contents of `dist/`** to your static host. It contains HTML, CSS, the bundled React JavaScript, the favicon, and the résumé. Hash routes such as `/#research` work without server-side routing rules, and asset paths also work under a repository subpath. No backend service or secrets are required. Publish the generated output rather than the source folder.
-
-Generate a source ZIP and a separate ready-to-host ZIP:
-
-```bash
-npm run build
-python3 scripts/package.py
-```
-
-The ZIPs are written to `/tmp/portfolio-deliverables/` by default. Use `--output /your/folder` to choose another location. The source ZIP includes GitHub Actions and the content/template files; the hosting ZIP includes only the website files.
-
-## Validation and structure
-
-```bash
+```sh
 npm test
 npm run build
-npx playwright install chromium
 npm run test:browser
+npm run package
 ```
 
-- `content/profile.json`: editable website and résumé content.
-- `src/App.jsx`: Home, Work, About, Research, and Now React components and navigation.
-- `templates/index.html`, `styles.css`: HTML shell and palette.
-- `scripts/build-web.mjs`: bundles React with a content-hashed filename.
-- `templates/resume.tex`: the reference-style, single-column résumé layout.
-- `scripts/build.py`: content validation, React build integration, and PDF generation.
-- `resume/Kshitiz-Neupane-Resume.tex`: generated LaTeX; edit the template/content instead.
-- `assets/Kshitiz-Neupane-Resume.pdf`: compiled résumé for local preview/download.
-- `.github/workflows/deploy.yml`: automatic build, validation, and Pages deployment.
-- `docs/RESUME-NOTES.md`: source selection, factual support, and editorial assumptions.
+The browser suite uses Google Chrome from `/usr/bin/google-chrome` or the path supplied by `CHROME_BIN`. Without a system Chrome, run `npx playwright install chromium`. The tests cover desktop, tablet, mobile, responsive breakpoints, legacy addresses, keyboard controls, the five downloads and pages with JavaScript disabled.
 
-The browser tests use Google Chrome when installed at `/usr/bin/google-chrome`, or Playwright's Chromium otherwise. Set `CHROME_BIN` to use another Chrome location. Tests run the built site on port 4180 and check all page-to-page transitions, DOM removal, history, refresh, keyboard access, downloads, and hosting under a repository subpath. The React routing follows [conditional component rendering](https://react.dev/learn/conditional-rendering).
+GitHub Actions checks branches under `preview/` and pull requests to main. Only a successful build on main publishes `dist/` to GitHub Pages. The preview workflow saves screenshots for three days.
+
+The packaging command writes two ZIP files under `packages/`. The site archive contains only the files for hosting. The source archive has the components, templates, data, tests and referenced assets. Dependencies are installed from the lockfile.
